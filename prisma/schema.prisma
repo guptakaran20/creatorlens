@@ -1,0 +1,229 @@
+// Postgres (Neon). DATABASE_URL is the pooled connection used at runtime; DIRECT_URL is used by migrations.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("brand") // brand | agency | admin
+  orgId     String?
+  org       Org?     @relation(fields: [orgId], references: [id])
+  lists     List[]
+  campaigns Campaign[]
+  createdAt DateTime @default(now())
+}
+
+model Org {
+  id        String     @id @default(cuid())
+  name      String
+  users     User[]
+  lists     List[]
+  campaigns Campaign[]
+  createdAt DateTime   @default(now())
+}
+
+model Creator {
+  id             String                  @id @default(cuid())
+  handle         String                  @unique
+  platform       String                  // instagram | youtube | tiktok
+  name           String
+  niches         String                  // comma-separated
+  city           String                  @default("")
+  followers      Int
+  avgLikes       Int
+  avgComments    Int
+  engagementRate Float
+  priceMin       Int
+  priceMax       Int
+  bio            String                  @default("")
+  source         String                  @default("synthetic") // synthetic | youtube_api | creator_site | linkinbio | import
+  sourceUrl      String?
+  externalId     String?
+  avatarUrl      String?
+  country        String                  @default("IN")
+  language       String?
+  avgViews       Int                     @default(0)
+  website        String?
+  contactEmail   String?
+  contactSourceUrl String?
+  dataOrigin     String                  @default("synthetic") // synthetic | public_api
+  lastFetchedAt  DateTime?
+  aiTags         String?                 // JSON string
+  snapshots      CreatorMetricSnapshot[]
+  listItems      ListItem[]
+  campaignLinks  CampaignCreator[]
+  socials        CreatorSocial[]
+  audience       AudienceBreakdown?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@unique([platform, externalId])
+  @@index([followers])
+  @@index([engagementRate])
+  @@index([city])
+  @@index([platform])
+}
+
+model CreatorSocial {
+  id        String  @id @default(cuid())
+  creatorId String
+  creator   Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  platform  String
+  handle    String
+  url       String
+  source    String
+  sourceUrl String?
+
+  @@unique([creatorId, platform])
+}
+
+model AudienceBreakdown {
+  id           String  @id @default(cuid())
+  creatorId    String  @unique
+  creator      Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  gender       String  // JSON
+  ageBands     String  // JSON
+  topCities    String  // JSON
+  topCountries String  // JSON
+  isEstimated  Boolean @default(true)
+}
+
+model OutreachMessage {
+  id                String          @id @default(cuid())
+  campaignCreatorId String
+  campaignCreator   CampaignCreator @relation(fields: [campaignCreatorId], references: [id], onDelete: Cascade)
+  channel           String          @default("email")
+  subject           String          @default("")
+  body              String
+  status            String          @default("draft") // draft | copied | sent | replied
+  aiGenerated       Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  campaignId String   @unique
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  shareToken String?  @unique
+  isPublic   Boolean  @default(false)
+  config     String   @default("{}")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model AiCache {
+  id           String   @id @default(cuid())
+  orgId        String
+  kind         String   // fit | search | tag | outreach
+  key          String   @unique
+  model        String
+  output       String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([orgId, createdAt])
+}
+
+model ImportRun {
+  id        String   @id @default(cuid())
+  source    String
+  received  Int      @default(0)
+  created   Int      @default(0)
+  updated   Int      @default(0)
+  errors    Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model CreatorMetricSnapshot {
+  id             String   @id @default(cuid())
+  creatorId      String
+  creator        Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  date           DateTime
+  followers      Int
+  engagementRate Float
+  avgViews       Int      @default(0)
+
+  @@unique([creatorId, date])
+  @@index([creatorId, date])
+}
+
+model List {
+  id        String     @id @default(cuid())
+  name      String
+  orgId     String
+  org       Org        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  ownerId   String?
+  owner     User?      @relation(fields: [ownerId], references: [id])
+  items     ListItem[]
+  createdAt DateTime   @default(now())
+}
+
+model ListItem {
+  id        String  @id @default(cuid())
+  listId    String
+  list      List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+  creatorId String
+  creator   Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  note      String?
+
+  @@unique([listId, creatorId])
+}
+
+model Campaign {
+  id        String            @id @default(cuid())
+  name      String
+  brief     String
+  budget    Int               @default(0)
+  status    String            @default("draft") // draft | active | done
+  goal      String            @default("awareness")
+  niches    String            @default("")
+  targetCities String         @default("")
+  report    Report?
+  start     DateTime?
+  end       DateTime?
+  orgId     String
+  org       Org               @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy User?             @relation(fields: [createdById], references: [id])
+  creators  CampaignCreator[]
+  createdAt DateTime          @default(now())
+}
+
+model CampaignCreator {
+  id         String  @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creatorId  String
+  creator    Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  status     String  @default("shortlisted") // shortlisted | contacted | negotiating | confirmed | live | completed | declined
+  fee        Int     @default(0)
+  position   Int     @default(0)
+  fitScore   Int?
+  posts      Post[]
+  outreach   OutreachMessage[]
+
+  @@unique([campaignId, creatorId])
+}
+
+model Post {
+  id                String          @id @default(cuid())
+  campaignCreatorId String
+  campaignCreator   CampaignCreator @relation(fields: [campaignCreatorId], references: [id], onDelete: Cascade)
+  url               String?
+  platform          String
+  likes             Int             @default(0)
+  comments          Int             @default(0)
+  views             Int             @default(0)
+  reach             Int             @default(0)
+  shares            Int             @default(0)
+  postedAt          DateTime?
+}
