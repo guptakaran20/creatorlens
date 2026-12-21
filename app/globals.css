@@ -1,26 +1,246 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /*
+    CreatorLens tokens — monochrome + one accent.
+    Pure neutral greys, near-black ink, white surfaces. A single accent, international
+    orange, carries emphasis: primary highlights, the active data series, focus.
+    lens-* is the accent scale (name kept for compatibility); 600+ are dark enough for text.
+  */
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f4;
+  --color-zinc-200: #e7e7e7;
+  --color-zinc-300: #d2d2d2;
+  --color-zinc-400: #a3a3a3;
+  --color-zinc-500: #737373;
+  --color-zinc-600: #525252;
+  --color-zinc-700: #3d3d3d;
+  --color-zinc-800: #262626;
+  --color-zinc-900: #111111;
+  --color-zinc-950: #0a0a0a;
+
+  --color-lens-50: #fff3ec;
+  --color-lens-100: #ffe2d2;
+  --color-lens-200: #ffc2a1;
+  --color-lens-300: #ff9a66;
+  --color-lens-400: #ff6d2e;
+  --color-lens-500: #ff4d00;
+  --color-lens-600: #d63f00;
+  --color-lens-700: #a83200;
+  --color-lens-800: #7a2400;
+  --color-lens-900: #4d1700;
+  --color-lens-950: #0a0a0a; /* dark surfaces: near-black */
+
+  --color-coral-50: #fff3ec;
+  --color-coral-100: #ffe2d2;
+  --color-coral-400: #ff6d2e;
+  --color-coral-500: #ff4d00;
+  --color-coral-600: #d63f00;
+
+  --color-ink: #0a0a0a;
+  --color-paper: #ffffff;
+  --color-appbg: #fafafa;
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-danger: #dc2626;
+
+  --color-chart-1: #0a0a0a;
+  --color-chart-2: #ff4d00;
+  --color-chart-3: #a3a3a3;
+  --color-chart-4: #2563eb;
+  --color-chart-5: #d2d2d2;
+  --color-chart-6: #525252;
+
+  --color-accent: #ff4d00;
+  --color-accent-soft: #fff3ec;
+  --color-muted: #737373;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-hero: 16px;
+
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.03);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.06), 0 16px 40px -12px rgb(0 0 0 / 0.22);
+
+  --animate-fade-in: fade-in 160ms ease-out both;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* .font-display: large, tightly tracked grotesk for marketing headlines */
+h1, h2, h3 { letter-spacing: -0.025em; text-wrap: balance; }
+p { text-wrap: pretty; }
+.font-display { font-family: var(--font-display); letter-spacing: -0.045em; font-weight: 600; line-height: 0.98; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Small mono caption used for section labels, table headers and metadata */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: var(--color-zinc-500);
+}
+
+::selection { background: #ff4d00; color: #fff; }
+
+dialog::backdrop { background: rgb(10 10 10 / 0.4); backdrop-filter: blur(2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:focus-visible { outline: 2px solid var(--color-lens-500); outline-offset: 2px; }
+
+/* ───────── Motion ─────────
+   Reveal: elements start slightly lowered and transparent only when JS has marked the page
+   (html.js), so content is never hidden without JavaScript. Reduced motion disables all of it. */
+html.js [data-reveal] { opacity: 0; transition: opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms); }
+html.js [data-reveal="up"] { transform: translateY(16px); }
+html.js [data-reveal="scale"] { transform: scale(0.97); }
+html.js [data-shown][data-reveal], html.js [data-shown] [data-reveal] { opacity: 1; transform: none; }
+
+html.js [data-split] .split-word { transform: translateY(105%); transition: transform 800ms cubic-bezier(0.2, 0.8, 0.1, 1) var(--reveal-delay, 0ms); }
+html.js [data-split][data-shown] .split-word { transform: none; }
+
+/* Link with an underline that draws in from the left on hover */
+.link-draw { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.link-draw:hover, .link-draw:focus-visible { background-size: 100% 1px; }
+
+/* Arrow that nudges right when its parent .group is hovered */
+.group:hover .nudge, .group:focus-visible .nudge { transform: translateX(3px); }
+.nudge { transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* ───────── App motion ───────── */
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dlg-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes sheet-in-r { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheet-out-r { to { transform: translateX(100%); } }
+@keyframes sheet-in-l { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes sheet-out-l { to { transform: translateX(-100%); } }
+@keyframes bd-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bd-out { to { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes chip-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes bar-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+@keyframes think { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+dialog.ui-dialog { animation: dlg-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+dialog.ui-dialog::backdrop { animation: bd-in 200ms ease-out both; }
+dialog.ui-dialog[data-closing] { animation: dlg-out 150ms ease-in both; }
+dialog.ui-dialog[data-closing]::backdrop { animation: bd-out 150ms ease-in both; }
+dialog.ui-sheet[data-side="right"] { animation: sheet-in-r 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+dialog.ui-sheet[data-side="left"] { animation: sheet-in-l 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+dialog.ui-sheet[data-side="right"][data-closing] { animation: sheet-out-r 200ms ease-in both; }
+dialog.ui-sheet[data-side="left"][data-closing] { animation: sheet-out-l 200ms ease-in both; }
+dialog.ui-sheet::backdrop { animation: bd-in 260ms ease-out both; }
+dialog.ui-sheet[data-closing]::backdrop { animation: bd-out 200ms ease-in both; }
+
+.spinner { animation: spin 700ms linear infinite; }
+.chip-in { animation: chip-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bar-up { animation: bar-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.think-dot { animation: think 1s ease-in-out infinite; }
+
+/* Hover lift for clickable cards */
+.lift { transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 200ms ease-out, border-color 150ms; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 24px -10px rgb(0 0 0 / 0.16); }
+
+/* Bars / meters that grow in when scrolled into view (only when JS is active) */
+html.js [data-grow] { transform: scaleX(0); transform-origin: left center; transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--grow-delay, 0ms); }
+html.js [data-grow][data-shown] { transform: none; }
+html.js [data-fade-in] { opacity: 0; transition: opacity 500ms ease-out var(--grow-delay, 0ms); }
+html.js [data-fade-in][data-shown] { opacity: 1; }
+html.js [data-draw] path.draw-line { stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
+html.js [data-draw][data-shown] path.draw-line { animation: draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms forwards; }
+
+.kbd { font-family: var(--font-mono); font-size: 10.5px; line-height: 1; border: 1px solid var(--color-zinc-200); border-bottom-width: 2px; border-radius: 4px; background: #fff; padding: 2px 4px; color: var(--color-zinc-500); }
+
+/* Thin scrollbars inside app surfaces */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-zinc-300) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-grow], html.js [data-fade-in] { opacity: 1 !important; transform: none !important; }
+  html.js [data-draw] path.draw-line { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
 }
+
+/* App page enter */
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+
+/* Fine film grain for dark sections: add .grain to a relatively positioned element */
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Dotted grid backdrop: add .dot-grid (uses currentColor at low opacity) */
+.dot-grid { background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px); background-size: 22px 22px; }
+.dot-grid-light { background-image: radial-gradient(rgb(0 0 0 / 0.07) 1px, transparent 1px); background-size: 22px 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal], html.js [data-split] .split-word { opacity: 1 !important; transform: none !important; }
+  .animate-marquee { animation: none !important; }
+}
+
+/* ───────── Marketing motion helpers ─────────
+   Wrap in an element carrying data-shown (e.g. <Reveal>, <Stagger> or the InView helper) and the children play once. */
+.draw-path { stroke-dasharray: 1; stroke-dashoffset: var(--end, 0); }
+html.js .draw-path { stroke-dashoffset: 1; transition: stroke-dashoffset 1600ms cubic-bezier(0.4, 0, 0.2, 1) 150ms; }
+html.js [data-shown] .draw-path { stroke-dashoffset: var(--end, 0); }
+html.js .late-in { opacity: 0; transition: opacity 600ms ease-out var(--d, 1100ms); }
+html.js [data-shown] .late-in { opacity: 1; }
+.grow-y { transform-origin: bottom; }
+.grow-x { transform-origin: left; }
+html.js .grow-y { transform: scaleY(0); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+html.js .grow-x { transform: scaleX(0); transition: transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+html.js [data-shown] .grow-y, html.js [data-shown] .grow-x { transform: none; }
+html.js .pop-in { opacity: 0; transform: translateY(6px) scale(0.94); transition: opacity 260ms ease-out var(--d, 0ms), transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+html.js [data-shown] .pop-in { opacity: 1; transform: none; }
+
+/* Hover card: border darkens, tiny lift */
+.lift { transition: border-color 200ms ease-out, transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.lift:hover { transform: translateY(-2px); }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+@keyframes caret { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.animate-caret { animation: caret 1s steps(1) infinite; }
+@keyframes ring-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+.animate-ring { animation: ring-pulse 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .draw-path { stroke-dashoffset: var(--end, 0) !important; }
+  html.js .late-in, html.js .pop-in { opacity: 1 !important; transform: none !important; }
+  html.js .grow-y, html.js .grow-x { transform: none !important; }
+  .animate-float, .animate-ring, .animate-caret { animation: none !important; }
+  .lift:hover { transform: none; }
+}
+
+@keyframes bar-down { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
+.bar-down { animation: bar-down 180ms ease-in both; }
+.card-in { animation: bar-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
