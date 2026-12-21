@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/app/generated/prisma
+
+# playwright
+test-results/
+playwright-report/
+
+# allow the documented example env file
+!.env.example
+
+# local SQLite database (rebuilt by the seed, and at build time on Vercel)
+prisma/*.db
+prisma/*.db-journal
+
+# local screenshots and backups
+e2e-screenshots/
