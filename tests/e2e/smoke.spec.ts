@@ -35,7 +35,7 @@ test("demo flow: discover, profile, AI search, campaign board, public report", a
 
   await page.goto("/app/campaigns");
   await page.locator('a[href^="/app/campaigns/"]:not([href$="/new"])').first().click();
-  await expect(page.getByText("Drag cards between stages")).toBeVisible();
+  await expect(page.getByText(/Drag by the handle/)).toBeVisible();
 
   await page.goto("/r/demo-report-token");
   await expect(page.getByText("Campaign report").first()).toBeVisible();
