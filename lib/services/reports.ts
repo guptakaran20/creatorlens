@@ -1,6 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
+import { benchmarkFrom } from "@/lib/calc/benchmark";
+export type { Benchmark } from "@/lib/calc/benchmark";
 
 export type ReportPost = { likes: number; comments: number; views: number; reach: number; shares: number; platform: string };
 export type ReportRow = {
@@ -56,19 +58,34 @@ export function computeReport(rows: ReportRow[]): ReportData {
 /** Spend counts creators that are booked: confirmed, live or completed. */
 const BOOKED = ["confirmed", "live", "completed"];
 
-export async function buildCampaignReport(orgId: string, campaignId: string) {
-  const campaign = await db.campaign.findFirst({
-    where: { id: campaignId, orgId },
-    include: { creators: { include: { creator: true, posts: true } } },
+type CampaignWithPosts = Awaited<ReturnType<typeof loadCampaigns>>[number];
+
+const loadCampaigns = (orgId: string, campaignId?: string) =>
+  db.campaign.findMany({
+    where: { orgId, ...(campaignId && { id: campaignId }) },
+    orderBy: { createdAt: "desc" },
+    include: { report: true, creators: { include: { creator: true, posts: true } } },
   });
-  if (!campaign) return null;
-  const rows: ReportRow[] = campaign.creators
+
+function rowsFor(campaign: CampaignWithPosts): ReportRow[] {
+  return campaign.creators
     .filter((c) => BOOKED.includes(c.status) || c.posts.length > 0)
     .map((c) => ({
       campaignCreatorId: c.id, name: c.creator.name, handle: c.creator.handle, platform: c.creator.platform,
       status: c.status, fee: c.fee, posts: c.posts,
     }));
-  return { campaign: { id: campaign.id, name: campaign.name, goal: campaign.goal, budget: campaign.budget, status: campaign.status, start: campaign.start, end: campaign.end }, report: computeReport(rows) };
+}
+
+export async function buildCampaignReport(orgId: string, campaignId: string) {
+  const [campaign] = await loadCampaigns(orgId, campaignId);
+  if (!campaign) return null;
+  return { campaign: { id: campaign.id, name: campaign.name, goal: campaign.goal, budget: campaign.budget, status: campaign.status, start: campaign.start, end: campaign.end }, report: computeReport(rowsFor(campaign)) };
+}
+
+/** Benchmark for one campaign: every other campaign in the same workspace. Never shown on public links. */
+export async function getWorkspaceBenchmark(orgId: string, campaignId: string) {
+  const all = await loadCampaigns(orgId);
+  return benchmarkFrom(all.filter((c) => c.id !== campaignId).map((c) => computeReport(rowsFor(c)).kpis));
 }
 
 const newToken = () => randomBytes(18).toString("base64url");
@@ -111,15 +128,10 @@ export async function getPublicReport(token: string) {
 }
 
 export async function listReports(orgId: string) {
-  const campaigns = await db.campaign.findMany({ where: { orgId }, orderBy: { createdAt: "desc" }, include: { report: true } });
-  return Promise.all(
-    campaigns.map(async (c) => {
-      const built = await buildCampaignReport(orgId, c.id);
-      return {
-        id: c.id, name: c.name, status: c.status,
-        shared: !!(c.report?.isPublic && c.report.shareToken), token: c.report?.isPublic ? c.report.shareToken : null,
-        kpis: built!.report.kpis,
-      };
-    }),
-  );
+  const campaigns = await loadCampaigns(orgId);
+  return campaigns.map((c) => ({
+    id: c.id, name: c.name, status: c.status, budget: c.budget,
+    shared: !!(c.report?.isPublic && c.report.shareToken), token: c.report?.isPublic ? c.report.shareToken : null,
+    kpis: computeReport(rowsFor(c)).kpis,
+  }));
 }

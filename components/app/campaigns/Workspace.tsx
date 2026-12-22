@@ -6,10 +6,10 @@ import { OutreachTab } from "./OutreachTab";
 import { PostsTab } from "./PostsTab";
 import { ButtonLink } from "@/components/ui/button";
 import { ReportView } from "./ReportView";
-import type { ReportData } from "@/lib/services/reports";
+import type { Benchmark, ReportData } from "@/lib/services/reports";
 import type { CampaignDTO } from "./types";
 
-export function Workspace({ campaign, report }: { campaign: CampaignDTO; report: ReportData }) {
+export function Workspace({ campaign, report, benchmark }: { campaign: CampaignDTO; report: ReportData; benchmark?: Benchmark | null }) {
   return (
     <Tabs
       tabs={[
@@ -20,7 +20,7 @@ export function Workspace({ campaign, report }: { campaign: CampaignDTO; report:
         { value: "report", label: "Report", content: (
           <div className="space-y-4">
             <div className="flex justify-end"><ButtonLink href={`/app/campaigns/${campaign.id}/report`} variant="secondary">Open full report</ButtonLink></div>
-            <ReportView report={report} />
+            <ReportView report={report} benchmark={benchmark} />
           </div>
         ) },
       ]}

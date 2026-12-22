@@ -9,7 +9,7 @@ import { BOOKED_STAGES, Meter, PageHeader, dateRange } from "@/components/app/ca
 import { Count } from "@/components/app/Count";
 import { getSession } from "@/lib/session";
 import { getCampaign } from "@/lib/services/campaigns";
-import { buildCampaignReport } from "@/lib/services/reports";
+import { buildCampaignReport, getWorkspaceBenchmark } from "@/lib/services/reports";
 import { fmtRupees } from "@/lib/format";
 
 export const metadata = { title: "Campaign" };
@@ -17,7 +17,7 @@ export const metadata = { title: "Campaign" };
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = (await getSession())!;
-  const [c, built] = await Promise.all([getCampaign(s.org.id, id), buildCampaignReport(s.org.id, id)]);
+  const [c, built, benchmark] = await Promise.all([getCampaign(s.org.id, id), buildCampaignReport(s.org.id, id), getWorkspaceBenchmark(s.org.id, id)]);
   if (!c || !built) notFound();
   const campaign = JSON.parse(JSON.stringify(c));
   const committed = c.creators.filter((x) => BOOKED_STAGES.includes(x.status)).reduce((n, x) => n + x.fee, 0);
@@ -31,7 +31,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         actions={<StatusBadge status={c.status} />}
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex flex-col rounded-card border border-zinc-200 bg-white shadow-card">
+      <div className="flex flex-col rounded-card border border-zinc-200 bg-card shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3.5">
           <h2 className="text-sm font-semibold text-zinc-900">Budget</h2>
           <span className="label-mono">booked fees</span>
@@ -44,7 +44,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       </div>
         <ReachForecast creators={campaign.creators} />
       </div>
-      <Workspace campaign={campaign} report={built.report} />
+      <Workspace campaign={campaign} report={built.report} benchmark={benchmark} />
     </div>
   );
 }

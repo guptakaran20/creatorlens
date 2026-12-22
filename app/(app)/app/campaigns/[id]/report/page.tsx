@@ -7,14 +7,14 @@ import { ShareLinkDialog } from "@/components/app/campaigns/ShareLinkDialog";
 import { PrintButton } from "@/components/app/campaigns/PrintButton";
 import { Skeleton } from "@/components/ui/misc";
 import { getSession } from "@/lib/session";
-import { buildCampaignReport, getShareState } from "@/lib/services/reports";
+import { buildCampaignReport, getShareState, getWorkspaceBenchmark } from "@/lib/services/reports";
 
 export const metadata = { title: "Campaign report" };
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = (await getSession())!;
-  const [built, share] = await Promise.all([buildCampaignReport(s.org.id, id), getShareState(s.org.id, id)]);
+  const [built, share, benchmark] = await Promise.all([buildCampaignReport(s.org.id, id), getShareState(s.org.id, id), getWorkspaceBenchmark(s.org.id, id)]);
   if (!built || !share) notFound();
   const c = built.campaign;
   return (
@@ -25,9 +25,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/app/campaigns/${id}`} className="text-[13px] text-zinc-500 hover:text-zinc-900">← {c.name}</Link>
         <div className="flex items-center gap-2"><PrintButton /><ShareLinkDialog campaignId={id} initialToken={share.token} initialPublic={share.isPublic} /></div>
       </div>
-      <div className="space-y-8 rounded-card border border-zinc-200 bg-white p-5 sm:p-8 print:space-y-6 print:rounded-none print:border-0 print:p-0">
+      <div className="space-y-8 rounded-card border border-zinc-200 bg-card p-5 sm:p-8 print:space-y-6 print:rounded-none print:border-0 print:p-0">
         <ReportHeader name={c.name} goal={c.goal} start={c.start} end={c.end} />
-        <ReportView report={built.report} />
+        <ReportView report={built.report} benchmark={benchmark} />
       </div>
     </div>
   );

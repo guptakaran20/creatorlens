@@ -3,7 +3,8 @@ import { Grow } from "@/components/motion/grow";
 import { EmptyState } from "@/components/ui/misc";
 import { Table, THead, TH, TR, TD } from "@/components/ui/table";
 import { fmtCompact, fmtNum, fmtRupees } from "@/lib/format";
-import type { ReportData } from "@/lib/services/reports";
+import type { Benchmark, ReportData } from "@/lib/services/reports";
+import { versus } from "@/lib/calc/benchmark";
 import { PlatformChart } from "./PlatformChart";
 import { SectionTitle } from "./kit";
 
@@ -32,7 +33,51 @@ function Kpi({ label, value, def, sub }: { label: string; value: React.ReactNode
 
 const cu = (v: number | null, kind: CountKind): React.ReactNode => (v === null ? "n/a" : <Count value={v} kind={kind} />);
 
-export function ReportView({ report }: { report: ReportData }) {
+function BenchmarkRow({ label, value, bench, fmt, lowerIsBetter, delay }: { label: string; value: number | null; bench: number | null; fmt: (v: number) => string; lowerIsBetter?: boolean; delay: number }) {
+  const d = versus(value, bench, lowerIsBetter);
+  const max = Math.max(value ?? 0, bench ?? 0) || 1;
+  return (
+    <div className="bg-white px-4 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <dt className="text-[13px] text-zinc-500">{label}</dt>
+        {d ? (
+          <span className={"font-mono text-xs font-medium tnum " + (d.better ? "text-lens-600" : "text-zinc-500")}>
+            {d.par ? "on par" : <>{d.pct >= 0 ? "+" : "−"}{Math.abs(d.pct).toFixed(0)}% <span className="font-normal">{d.better ? "better" : "worse"}</span></>}
+          </span>
+        ) : <span className="font-mono text-xs text-zinc-400">n/a</span>}
+      </div>
+      <dd className="mt-3 space-y-2">
+        {[
+          { k: "This campaign", v: value, cls: d?.better ? "bg-lens-500" : "bg-zinc-950" },
+          { k: "Workspace", v: bench, cls: "bg-zinc-300" },
+        ].map((r, i) => (
+          <div key={r.k} className="grid grid-cols-[6.5rem_minmax(0,1fr)_5.5rem] items-center gap-3">
+            <span className="text-xs text-zinc-500">{r.k}</span>
+            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">{r.v !== null && <Grow delay={delay + i * 80} className={"h-full rounded-full " + r.cls} style={{ width: `${(r.v / max) * 100}%` }} />}</div>
+            <span className="text-right font-mono text-xs tnum text-zinc-900">{r.v === null ? "n/a" : fmt(r.v)}</span>
+          </div>
+        ))}
+      </dd>
+    </div>
+  );
+}
+
+function BenchmarkSection({ k, bench }: { k: ReportData["kpis"]; bench: Benchmark }) {
+  const rs = (v: number) => fmtRupees(Math.round(v * 100) / 100);
+  return (
+    <section className="print:break-inside-avoid">
+      <SectionTitle hint={`vs ${bench.campaigns} other campaign${bench.campaigns === 1 ? "" : "s"} in this workspace`}>Benchmark</SectionTitle>
+      <dl className="grid gap-px overflow-hidden rounded-card border border-zinc-200 bg-zinc-200 sm:grid-cols-3 print:grid-cols-3">
+        <BenchmarkRow label="Engagement rate" value={k.er} bench={bench.er} fmt={(v) => `${v.toFixed(2)}%`} delay={0} />
+        <BenchmarkRow label="Cost / engagement" value={k.cpe} bench={bench.cpe} fmt={rs} lowerIsBetter delay={120} />
+        <BenchmarkRow label="CPM" value={k.cpm} bench={bench.cpm} fmt={rs} lowerIsBetter delay={240} />
+      </dl>
+      <p className="mt-2 text-xs text-zinc-500">Pooled across campaigns with logged posts. Internal only: benchmarks never appear on shared report links.</p>
+    </section>
+  );
+}
+
+export function ReportView({ report, benchmark }: { report: ReportData; benchmark?: Benchmark | null }) {
   const k = report.kpis;
   const maxEng = Math.max(1, ...report.topPerformers.map((c) => c.engagements));
   return (
@@ -52,6 +97,7 @@ export function ReportView({ report }: { report: ReportData }) {
         <EmptyState art="report" title="No post data yet" body="Log posts or import a CSV on the Posts tab. Results appear here as soon as there is data." />
       ) : (
         <>
+          {benchmark && <BenchmarkSection k={k} bench={benchmark} />}
           <div className="grid gap-8 lg:grid-cols-2 print:grid-cols-2 print:break-inside-avoid">
             <section>
               <SectionTitle hint="by engagements">Top performers</SectionTitle>
