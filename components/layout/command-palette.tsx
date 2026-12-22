@@ -8,7 +8,7 @@ import { fmtCompact } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { LucideIcon } from "lucide-react";
 
-export type PaletteNavItem = { href: string; label: string; icon: LucideIcon };
+export type PaletteNavItem = { href: string; label: string; icon: LucideIcon; key?: string };
 type Creator = { id: string; name: string; handle: string; platform: string; followers: number; avatarUrl: string | null };
 type Item = { id: string; group: string; label: string; hint?: string; icon?: LucideIcon; creator?: Creator; run: () => void };
 
@@ -53,7 +53,7 @@ export function CommandPalette({ open, onClose, nav }: { open: boolean; onClose:
     const out: Item[] = [];
     if (lc) out.push({ id: "search-all", group: "Search", label: `Search all creators for “${q.trim()}”`, icon: Search, run: () => go(`/app/discover?q=${encodeURIComponent(q.trim())}`) });
     creators.forEach((c) => out.push({ id: `c-${c.id}`, group: "Creators", label: c.name, hint: `@${c.handle} · ${fmtCompact(c.followers)}`, creator: c, run: () => go(`/app/creators/${c.id}`) }));
-    nav.filter((n) => match(n.label)).forEach((n) => out.push({ id: `p-${n.href}`, group: "Go to", label: n.label, icon: n.icon, run: () => go(n.href) }));
+    nav.filter((n) => match(n.label)).forEach((n) => out.push({ id: `p-${n.href}`, group: "Go to", label: n.label, icon: n.icon, hint: n.key ? `G then ${n.key.toUpperCase()}` : undefined, run: () => go(n.href) }));
     ACTIONS.filter((a) => match(`${a.label} ${a.keywords}`)).forEach((a) => out.push({ id: `a-${a.href}`, group: "Actions", label: a.label, icon: Plus, run: () => go(a.href) }));
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

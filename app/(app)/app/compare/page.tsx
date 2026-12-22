@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
     <div className="space-y-5">
       <PageHeader title="Compare" description={<>Best value per row is marked with <span className="inline-block size-1.5 rounded-full bg-lens-500 align-middle" aria-hidden /> and set in bold.</>} actions={<ButtonLink variant="secondary" href="/app/discover">Add more in Discover</ButtonLink>} />
       {creators.length < 2 && <p className="rounded-control border border-dashed border-zinc-300 px-3 py-2 text-sm text-zinc-500">Only one creator selected. Add at least one more from Discover to compare.</p>}
-      <div className="overflow-x-auto rounded-card border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-card border border-zinc-200 bg-card">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-zinc-200 bg-zinc-50">

@@ -19,7 +19,7 @@ export function BriefTab({ c }: { c: CampaignDTO }) {
   }
   const list = (v: string) => v.split(",").filter(Boolean).join(", ") || "Any";
   return (
-    <div className="max-w-2xl space-y-5 rounded-card border border-zinc-200 bg-white p-5 sm:p-6">
+    <div className="max-w-2xl space-y-5 rounded-card border border-zinc-200 bg-card p-5 sm:p-6">
       <div><Label htmlFor="n">Name</Label><Input id="n" value={v.name} aria-invalid={!v.name.trim()} onChange={(e) => setV({ ...v, name: e.target.value })} />
         {!v.name.trim() && <p role="alert" className="mt-1.5 text-xs font-medium text-danger">A campaign needs a name.</p>}</div>
       <div><Label htmlFor="b">Brief</Label><Textarea id="b" rows={7} value={v.brief} onChange={(e) => setV({ ...v, brief: e.target.value })} />

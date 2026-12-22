@@ -16,10 +16,10 @@ export function Sparkline({ values, className, label }: { values: number[]; clas
   const [lx, ly] = pts[pts.length - 1];
   return (
     <svg ref={ref} data-draw data-shown={inView || undefined} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={label} className={className}>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0a0a0a" stopOpacity="0.12" /><stop offset="100%" stopColor="#0a0a0a" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--color-lens-500)" stopOpacity="0.22" /><stop offset="100%" stopColor="var(--color-lens-500)" stopOpacity="0" /></linearGradient></defs>
       <path d={area} fill={`url(#${id})`} data-fade-in-svg style={{ opacity: inView ? 1 : 0, transition: "opacity 600ms ease-out 300ms" }} />
-      <path d={line} className="draw-line" pathLength={1} style={{ "--len": 1 } as React.CSSProperties} fill="none" stroke="#0a0a0a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={lx} cy={ly} r="3" fill="#ff4d00" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" style={{ opacity: inView ? 1 : 0, transition: "opacity 300ms ease-out 900ms" }} />
+      <path d={line} className="draw-line" pathLength={1} style={{ "--len": 1 } as React.CSSProperties} fill="none" stroke="var(--color-lens-500)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={lx} cy={ly} r="3.5" fill="var(--color-zinc-950)" stroke="var(--color-lens-500)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" style={{ opacity: inView ? 1 : 0, transition: "opacity 300ms ease-out 900ms" }} />
     </svg>
   );
 }

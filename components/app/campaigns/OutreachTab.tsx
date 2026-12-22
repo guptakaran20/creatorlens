@@ -43,7 +43,7 @@ function Editor({ cc }: { cc: CcDTO }) {
   const mailto = `mailto:${cc.creator.contactEmail ?? ""}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
 
   return (
-    <div className="space-y-3 rounded-card border border-zinc-200 bg-white p-4">
+    <div className="space-y-3 rounded-card border border-zinc-200 bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2"><Avatar name={cc.creator.name} src={cc.creator.avatarUrl} size={32} />
           <div><p className="text-sm font-medium">{cc.creator.name}</p><p className="text-xs text-zinc-500">@{cc.creator.handle}{cc.creator.contactEmail ? <span className="font-mono"> · {cc.creator.contactEmail}</span> : null}</p></div></div>

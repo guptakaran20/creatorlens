@@ -30,7 +30,7 @@ export function PageHeader({ title, description, actions, back, className }: { t
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:hidden", className)}>
       <div className="min-w-0 basis-full sm:basis-auto">
         {back && <div className="mb-1.5 text-[13px] text-zinc-500">{back}</div>}
-        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-tight text-zinc-950">{title}</h1>
+        <h1 className="font-display text-[1.75rem] text-zinc-950 sm:text-[2.25rem]">{title}</h1>
         {description && <p className="mt-1 max-w-xl text-sm text-zinc-500">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -73,7 +73,7 @@ export function Meter({ value, max, className }: { value: number; max: number; c
 export function SectionTitle({ children, hint, className }: { children: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("mb-3 flex items-baseline justify-between gap-3", className)}>
-      <h2 className="text-sm font-semibold text-zinc-900">{children}</h2>
+      <h2 className="font-display text-base font-bold text-zinc-900">{children}</h2>
       {hint && <span className="text-xs text-zinc-500">{hint}</span>}
     </div>
   );

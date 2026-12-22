@@ -41,7 +41,7 @@ export function PostsTab({ campaignId, creators }: { campaignId: string; creator
   const num = (name: string, label: string) => <div><Label htmlFor={name}>{label}</Label><Input id={name} name={name} type="number" min={0} defaultValue={0} className="font-mono tnum" /></div>;
 
   const th = "border-b border-zinc-200 bg-zinc-50/60 text-xs font-normal normal-case text-zinc-500";
-  const panel = "rounded-card border border-zinc-200 bg-white p-4 sm:p-5";
+  const panel = "rounded-card border border-zinc-200 bg-card p-4 sm:p-5";
   return (
     <div className="space-y-6">
       <div className="grid gap-5 lg:grid-cols-5">

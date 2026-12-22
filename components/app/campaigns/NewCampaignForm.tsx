@@ -81,7 +81,7 @@ export function NewCampaignForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-card border border-zinc-200 bg-white p-5 sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-card border border-zinc-200 bg-card p-5 sm:p-6">
       <Section title="Basics" hint="What the campaign is called and what it should achieve.">
         <div>
           <Label htmlFor="name">Campaign name</Label>

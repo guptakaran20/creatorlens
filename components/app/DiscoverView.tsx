@@ -1,15 +1,18 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { ChevronDown, GitCompare, LayoutGrid, Rows3, SlidersHorizontal, X } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ChevronDown, Download, GitCompare, LayoutGrid, Rows3, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { Button, ButtonLink, buttonClasses } from "@/components/ui/button";
+import { toast } from "sonner";
 import { Checkbox, Input, Label, Select } from "@/components/ui/form";
-import { EmptyState } from "@/components/ui/misc";
+import { Avatar, EmptyState } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/overlay";
 import { Pagination, TD, TH, THead, TR } from "@/components/ui/table";
 import { CITIES, NICHES, PLATFORMS, fmtCompact, fmtNum, fmtRupees } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { AddToListButton, type ListOpt } from "./AddToList";
+import { SavedViews, normalizeQs } from "./SavedViews";
 import { CreatorGridCard, CreatorIdentity, NicheCell, OriginBadge, TableShell, headCls, priceShort, tdCls, thCls, type CreatorRow } from "./CreatorCards";
 
 const FILTER_KEYS = ["q", "platform", "niches", "followersMin", "followersMax", "erMin", "city", "priceMax", "origin", "hasContact"] as const;
@@ -31,7 +34,9 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
   const pathname = usePathname();
   const sp = useSearchParams();
   const [pending, start] = useTransition();
-  const [sel, setSel] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Record<string, CreatorRow>>({});
+  const sel = Object.keys(picked);
+  const setSel = (ids: string[]) => setPicked((p) => Object.fromEntries(ids.map((id) => [id, p[id] ?? items.find((i) => i.id === id)!]).filter(([, r]) => r)));
   const [sheet, setSheet] = useState(false);
   // Keep the selection bar mounted for its exit animation after the last item is deselected.
   const [prevLen, setPrevLen] = useState(0);
@@ -44,7 +49,8 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
     return () => clearTimeout(t);
   }, [hold]);
   const barMounted = sel.length > 0 || hold;
-  const view = sp.get("view") === "grid" ? "grid" : "table";
+  // Poster cards by default; the dense table is one click away.
+  const view = sp.get("view") === "table" ? "table" : "grid";
   const niches = (sp.get("niches") ?? "").split(",").filter(Boolean);
 
   function update(patch: Record<string, string | undefined>) {
@@ -54,7 +60,11 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
     const qs = p.toString();
     start(() => router.push(qs ? `${pathname}?${qs}` : pathname));
   }
-  const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const toggle = (id: string) => setPicked((p) => {
+    if (p[id]) { const { [id]: _drop, ...rest } = p; void _drop; return rest; }
+    const row = items.find((i) => i.id === id);
+    return row ? { ...p, [id]: row } : p;
+  });
   const allOn = items.length > 0 && items.every((i) => sel.includes(i.id));
   const hrefFor = (n: number) => { const p = new URLSearchParams(sp.toString()); p.set("page", String(n)); return `${pathname}?${p.toString()}`; };
 
@@ -129,22 +139,21 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
   const from = total === 0 ? 0 : (page - 1) * 24 + 1;
   const to = (page - 1) * 24 + items.length;
 
+  const sortSelect = (
+    <Select aria-label="Sort" className="h-10 rounded-xl text-[13px]" value={sp.get("sort") ?? "followers"} onChange={(e) => update({ sort: e.target.value })}>
+      <option value="followers">Most followers</option><option value="engagement">Highest engagement</option>
+      <option value="price">Lowest price</option><option value="recent">Recently added</option>
+    </Select>
+  );
+  const pill = "h-10 rounded-xl text-[13px]";
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-card border border-zinc-200 bg-white px-4 py-3">
-          <div className="mb-1 flex items-center justify-between">
-            <h2 className="label-mono">Filters</h2>
-            {active && <button onClick={clearAll} className="text-xs text-lens-600 hover:underline">Clear filters</button>}
-          </div>
-          {filterPanel("d")}
-        </div>
-      </aside>
-      <Sheet open={sheet} onClose={() => setSheet(false)} title="Filters">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="All filters">
         {sheet && (
           <div className="-mt-2">
             {filterPanel("s")}
-            <div className="sticky bottom-0 -mx-5 -mb-5 flex gap-2 border-t border-zinc-200 bg-white px-5 py-3">
+            <div className="sticky -bottom-5 -mx-5 -mb-5 flex gap-2 border-t border-zinc-200 bg-white px-5 py-3">
               <Button className="flex-1" onClick={() => setSheet(false)}>Show {fmtNum(total)} creators</Button>
               {active && <Button variant="secondary" onClick={() => { clearAll(); setSheet(false); }}>Clear</Button>}
             </div>
@@ -152,62 +161,91 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
         )}
       </Sheet>
 
-      <div className={cn("min-w-0 space-y-3 transition-opacity duration-200", pending && "opacity-60")}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-zinc-500">
-            <span className="font-mono font-medium tnum text-zinc-900">{fmtNum(total)}</span> creators
-            {total > 0 && <span className="hidden font-mono text-xs tnum sm:inline"> · {from}–{to}</span>}
-          </p>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 sm:flex-none sm:flex-nowrap">
-            <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setSheet(true)}>
-              <SlidersHorizontal className="size-4" />Filters{chips.length > 0 && <span className="font-mono tnum">({chips.length})</span>}
-            </Button>
-            <div className="min-w-[9.5rem] flex-1 sm:w-44 sm:flex-none">
-              <Select aria-label="Sort" className="h-8 text-[13px]" value={sp.get("sort") ?? "followers"} onChange={(e) => update({ sort: e.target.value })}>
-                <option value="followers">Most followers</option><option value="engagement">Highest engagement</option>
-                <option value="price">Lowest price</option><option value="recent">Recently added</option>
-              </Select>
-            </div>
-            <div className="relative inline-flex rounded-control border border-zinc-200 bg-white p-0.5">
-              <span aria-hidden className="absolute left-0.5 top-0.5 size-7 rounded-[4px] bg-zinc-950 transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ transform: view === "grid" ? "translateX(28px)" : "none" }} />
-              {([["table", Rows3], ["grid", LayoutGrid]] as const).map(([v, Icon]) => (
-                <button key={v} aria-label={`${v} view`} aria-pressed={view === v} onClick={() => update({ view: v === "table" ? undefined : v })}
-                  className={cn("relative z-10 grid size-7 place-items-center rounded-[4px] transition-colors", view === v ? "text-white" : "text-zinc-500 hover:text-zinc-900")}><Icon className="size-3.5" /></button>
+      <div className="min-w-0 space-y-5">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="font-display text-[2.6rem] font-extrabold leading-none sm:text-[3.5rem]">Discover<span className="text-lens-500">.</span></h1>
+          <p className="text-sm text-zinc-500"><span className="font-display text-xl font-bold text-lens-500 tnum">{fmtNum(total)}</span> creators{sel.length > 0 && <> · <span className="text-zinc-950">{sel.length}</span> in your tray</>}</p>
+        </header>
+
+        <form
+          role="search"
+          onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("q")?.toString().trim(); update({ q: v || undefined }); }}
+          className="glass flex h-16 items-center gap-3 rounded-[22px] border pl-5 pr-2"
+        >
+          <Search className="size-5 shrink-0 text-lens-500" aria-hidden />
+          <label htmlFor="discover-q" className="sr-only">Search by name or handle</label>
+          <input id="discover-q" name="q" key={sp.get("q") ?? ""} defaultValue={sp.get("q") ?? ""} placeholder="Search by name or @handle" className="h-full min-w-0 flex-1 bg-transparent text-base placeholder:text-zinc-500 focus:outline-none" />
+          <Link href="/app/ai" className="hidden items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:text-zinc-950 sm:inline-flex"><Sparkles className="size-3.5 text-lens-500" />Ask in plain English</Link>
+          <button className="h-12 rounded-2xl bg-zinc-950 px-5 text-sm font-semibold text-white transition-transform active:scale-95">Search</button>
+        </form>
+
+        <div className={cn("flex flex-wrap items-center gap-2 transition-opacity duration-200", pending && "opacity-60")}>
+          <div className="w-[8.5rem]">
+            <Select aria-label="Platform" className={pill} value={sp.get("platform") ?? ""} onChange={(e) => update({ platform: e.target.value || undefined })}>
+              <option value="">All platforms</option>{PLATFORMS.map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}
+            </Select>
+          </div>
+          <div className="hidden w-[8rem] sm:block">
+            <Select aria-label="City" className={pill} value={sp.get("city") ?? ""} onChange={(e) => update({ city: e.target.value || undefined })}>
+              <option value="">Any city</option>{CITIES.map((c) => <option key={c}>{c}</option>)}
+            </Select>
+          </div>
+          <button type="button" onClick={() => setSheet(true)} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-dashed border-zinc-300 px-3.5 text-[13px] text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950">
+            <SlidersHorizontal className="size-4" />All filters{chips.length > 0 && <span className="tnum text-lens-500">({chips.length})</span>}
+          </button>
+          <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
+            <SavedViews pathname={pathname} currentQs={sp.toString()} suggestedName={chips.map((c) => c.label.replace(/[“”]/g, "")).slice(0, 3).join(", ") || "All creators"} />
+            <a
+              href={`/api/creators/export?${normalizeQs(sp.toString())}`}
+              download
+              title={total > 1000 ? "Exports the first 1,000 rows in the current sort" : "Download the current results as CSV"}
+              className={buttonClasses("secondary", "sm", "h-10 rounded-xl")}
+              onClick={() => toast.success(total > 1000 ? "Exporting the first 1,000 creators" : `Exporting ${fmtNum(total)} creators`)}
+            >
+              <Download className="size-4" /><span className="hidden sm:inline">Export</span>
+            </a>
+            <div className="min-w-0 flex-1 sm:w-[11rem] sm:flex-none">{sortSelect}</div>
+            <div className="relative inline-flex rounded-xl border border-zinc-200 p-1">
+              <span aria-hidden className="absolute left-1 top-1 size-8 rounded-lg bg-zinc-950 transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ transform: view === "table" ? "translateX(32px)" : "none" }} />
+              {([["grid", LayoutGrid], ["table", Rows3]] as const).map(([v, Icon]) => (
+                <button key={v} aria-label={`${v === "grid" ? "Card" : "Table"} view`} aria-pressed={view === v} onClick={() => update({ view: v === "grid" ? undefined : v })}
+                  className={cn("relative z-10 grid size-8 place-items-center rounded-lg transition-colors", view === v ? "text-white" : "text-zinc-500 hover:text-zinc-900")}><Icon className="size-4" /></button>
               ))}
             </div>
           </div>
         </div>
 
         {chips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[13px] text-zinc-500">Filtered by</span>
             {chips.map((c) => (
-              <span key={c.key} className="chip-in inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white py-0.5 pl-2.5 pr-1 text-xs capitalize text-zinc-700 shadow-[0_1px_1px_rgb(0_0_0/0.03)]">
+              <span key={c.key} className="chip-in inline-flex items-center gap-1 rounded-full bg-lens-500 py-1 pl-3 pr-1.5 text-[13px] font-semibold capitalize text-white">
                 {c.label}
-                <button type="button" aria-label={`Remove ${c.label}`} onClick={() => update(c.clear)} className="rounded-full p-0.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900"><X className="size-3" /></button>
+                <button type="button" aria-label={`Remove ${c.label}`} onClick={() => update(c.clear)} className="rounded-full p-0.5 opacity-70 transition-opacity hover:opacity-100"><X className="size-3.5" /></button>
               </span>
             ))}
-            <button type="button" onClick={clearAll} className="px-1 text-xs text-lens-600 hover:underline">Clear filters</button>
+            <button type="button" onClick={clearAll} className="px-1 text-[13px] text-zinc-500 hover:text-zinc-950 hover:underline">Clear all</button>
           </div>
         )}
 
         {barMounted && (
-          <div role="region" aria-label="Selection" className={cn("fixed inset-x-4 bottom-5 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-hero border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-white shadow-pop lg:left-60", sel.length > 0 ? "bar-up" : "bar-down")}>
-            <span className="pl-1 text-sm font-medium"><span className="font-mono tnum">{sel.length || lastCount}</span> selected</span>
+          <div role="region" aria-label="Selection" className={cn("fixed inset-x-4 bottom-5 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-hero border border-zinc-300 bg-zinc-950 px-3 py-2.5 text-white shadow-pop lg:left-[76px] xl:hidden", sel.length > 0 ? "bar-up" : "bar-down")}>
+            <span className="pl-1 text-sm font-semibold"><span className="tnum">{sel.length || lastCount}</span> in tray</span>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <AddToListButton creatorIds={sel} lists={lists} />
               {sel.length >= 2
-                ? <ButtonLink variant="light" size="sm" href={`/app/compare?ids=${sel.slice(0, 4).join(",")}`}><GitCompare className="size-4" />Compare{sel.length > 4 ? " (first 4)" : ""}</ButtonLink>
-                : <Button variant="light" size="sm" disabled title="Select at least 2 creators"><GitCompare className="size-4" />Compare</Button>}
-              <Button variant="ghost" size="sm" className="text-zinc-300 hover:bg-white/10 hover:text-white" onClick={() => setSel([])}><X className="size-4" />Clear</Button>
+                ? <ButtonLink variant="coral" size="sm" href={`/app/compare?ids=${sel.slice(0, 4).join(",")}`}><GitCompare className="size-4" />Compare{sel.length > 4 ? " (first 4)" : ""}</ButtonLink>
+                : <Button variant="coral" size="sm" disabled title="Select at least 2 creators"><GitCompare className="size-4" />Compare</Button>}
+              <Button variant="ghost" size="sm" className="text-white/70 hover:bg-black/10 hover:text-white" onClick={() => setSel([])}><X className="size-4" />Clear</Button>
             </div>
           </div>
         )}
 
-        <div key={`${view}-${sp.toString()}`} className="animate-fade-in">
+        <div key={`${view}-${sp.toString()}`} className={cn("animate-fade-in transition-opacity duration-200", pending && "opacity-60")}>
         {items.length === 0 ? (
           <EmptyState art="search" title="No creators match these filters" body="Widen the follower range, lower the engagement floor, or drop a niche." action={active ? <Button variant="secondary" onClick={clearAll}>Clear filters</Button> : undefined} />
         ) : view === "grid" ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map((c, i) => <CreatorGridCard key={c.id} index={i} c={c} selected={sel.includes(c.id)} onToggle={() => toggle(c.id)} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.map((c, i) => <CreatorGridCard key={c.id} index={i} c={c} selected={sel.includes(c.id)} onToggle={() => toggle(c.id)} />)}</div>
         ) : (
           <TableShell className="max-h-[calc(100dvh-13rem)] min-h-64">
             <table className="w-full min-w-[760px] text-left text-sm">
@@ -224,7 +262,7 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
                     <TD className={tdCls}><NicheCell niches={c.niches} /></TD>
                     <TD className={cn(tdCls, "whitespace-nowrap text-zinc-600")}>{c.city || "-"}</TD>
                     <TD className={cn(tdCls, "text-right font-mono tnum")}>{fmtCompact(c.followers)}</TD>
-                    <TD className={cn(tdCls, "text-right font-mono tnum")}>{c.engagementRate.toFixed(2)}%</TD>
+                    <TD className={cn(tdCls, "text-right font-mono tnum", c.engagementRate >= 4 && "text-lens-500")}>{c.engagementRate.toFixed(2)}%</TD>
                     <TD className={cn(tdCls, "whitespace-nowrap text-right font-mono tnum text-zinc-600")}>{priceShort(c)}</TD>
                     <TD className={tdCls}><OriginBadge origin={c.dataOrigin} /></TD>
                   </TR>
@@ -235,7 +273,41 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
         )}
         </div>
         {pages > 1 && <Pagination page={page} pages={pages} hrefFor={hrefFor} />}
+        {total > 0 && <p className="text-center text-xs text-zinc-500 tnum">Showing {from}–{to} of {fmtNum(total)}</p>}
       </div>
+
+      {/* Tray: what you've picked, ready to compare or save */}
+      <aside aria-label="Your tray" className="hidden xl:block">
+        <div className="sticky top-9 space-y-3">
+          <h2 className="font-display text-xl font-extrabold">Your tray</h2>
+          {sel.length === 0 ? (
+            <p className="rounded-[20px] border border-dashed border-zinc-300 px-4 py-6 text-center text-[13px] text-zinc-500">Add creators to compare them side by side or save them as a list.</p>
+          ) : (
+            <ul className="space-y-2">
+              {sel.slice(0, 6).map((id) => { const r = picked[id]; return (
+                <li key={id} className="glass flex items-center gap-3 rounded-[18px] border p-2.5">
+                  <Avatar name={r.name} src={r.avatarUrl} size={40} className="rounded-[13px]" />
+                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{r.name}</p><p className="text-xs text-zinc-500 tnum">{fmtCompact(r.followers)} · {r.engagementRate.toFixed(1)}%</p></div>
+                  <button type="button" aria-label={`Remove ${r.name}`} onClick={() => toggle(id)} className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950"><X className="size-4" /></button>
+                </li>
+              ); })}
+              {sel.length > 6 && <li className="px-2 text-xs text-zinc-500">+{sel.length - 6} more</li>}
+            </ul>
+          )}
+          {sel.length > 0 && sel.length < 4 && <p className="rounded-[18px] border border-dashed border-zinc-300 px-4 py-3 text-center text-xs text-zinc-500">Add up to {4 - sel.length} more to compare</p>}
+          <div className="grid gap-2 pt-1">
+            {sel.length >= 2
+              ? <ButtonLink variant="coral" className="h-12 rounded-2xl" href={`/app/compare?ids=${sel.slice(0, 4).join(",")}`}><GitCompare className="size-4" />Compare {Math.min(sel.length, 4)}</ButtonLink>
+              : <Button variant="coral" className="h-12 rounded-2xl" disabled title="Add at least 2 creators"><GitCompare className="size-4" />Compare</Button>}
+            <div className="[&>button]:h-12 [&>button]:w-full [&>button]:rounded-2xl"><AddToListButton creatorIds={sel} lists={lists} size="md" label="Save as list" /></div>
+            {sel.length > 0 && <button type="button" onClick={() => setSel([])} className="py-1 text-[13px] text-zinc-500 hover:text-zinc-950">Clear tray</button>}
+          </div>
+          <div className="rounded-[22px] bg-lens-500 p-4 text-white">
+            <p className="font-display text-base font-extrabold">Tip</p>
+            <p className="mt-1 text-[13px] leading-snug">Describe who you need in plain English on <Link href="/app/ai" className="font-semibold underline underline-offset-2">AI Search</Link>, and we turn it into filters you can edit.</p>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

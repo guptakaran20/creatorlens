@@ -16,7 +16,7 @@ const tones: Record<Tone, string> = {
 export function Badge({ tone = "neutral", className, ...props }: { tone?: Tone } & React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 py-px text-[11.5px] font-medium leading-[18px]", tones[tone], className)}
+      className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-px text-[11.5px] font-medium leading-[18px]", tones[tone], className)}
       {...props}
     />
   );

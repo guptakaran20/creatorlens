@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto rounded-card border border-zinc-200 bg-white">
+    <div className="overflow-x-auto rounded-card border border-zinc-200 bg-card">
       <table className={cn("w-full text-left text-sm", className)} {...props} />
     </div>
   );

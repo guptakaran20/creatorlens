@@ -161,7 +161,7 @@ export function Board({ campaignId, initial }: { campaignId: string; initial: Cc
         <AddCreatorsDialog campaignId={campaignId} />
       </div>
       <DndContext id={`board-${campaignId}`} sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragCancel={() => { setActiveId(null); setOverCol(null); }} onDragEnd={onDragEnd}>
-        <div className="max-w-full overflow-x-auto rounded-card border border-zinc-200 bg-white px-4 pb-1 pt-3"><div className="flex w-max min-w-full">
+        <div className="max-w-full overflow-x-auto rounded-card border border-zinc-200 bg-card px-4 pb-1 pt-3"><div className="flex w-max min-w-full">
           {COLUMNS.map((s) => <Column key={s} id={s} items={col(s)} campaignId={campaignId} fits={fits} setFit={(id, f) => setFits((p) => ({ ...p, [id]: f }))} highlight={overCol === s && !!activeId} />)}
         </div></div>
         <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0.3" } } }) }}>

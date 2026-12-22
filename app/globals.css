@@ -38,6 +38,7 @@
   --color-coral-600: #d63f00;
 
   --color-ink: #0a0a0a;
+  --color-card: #ffffff; /* Card surfaces; translucent glass in the app theme */
   --color-paper: #ffffff;
   --color-appbg: #fafafa;
   --color-success: #16a34a;
@@ -114,7 +115,8 @@ dialog::backdrop { background: rgb(10 10 10 / 0.4); backdrop-filter: blur(2px); 
   }
 }
 
-:focus-visible { outline: 2px solid var(--color-lens-500); outline-offset: 2px; }
+/* In the base layer so a component's own focus style (a utility) can override it. */
+@layer base { :focus-visible { outline: 2px solid var(--color-lens-500); outline-offset: 2px; } }
 
 /* ───────── Motion ─────────
    Reveal: elements start slightly lowered and transparent only when JS has marked the page
@@ -179,7 +181,7 @@ html.js [data-fade-in][data-shown] { opacity: 1; }
 html.js [data-draw] path.draw-line { stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
 html.js [data-draw][data-shown] path.draw-line { animation: draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms forwards; }
 
-.kbd { font-family: var(--font-mono); font-size: 10.5px; line-height: 1; border: 1px solid var(--color-zinc-200); border-bottom-width: 2px; border-radius: 4px; background: #fff; padding: 2px 4px; color: var(--color-zinc-500); }
+.kbd { font-family: var(--font-mono); font-size: 10.5px; line-height: 1; border: 1px solid var(--color-zinc-200); border-bottom-width: 2px; border-radius: 4px; background: var(--color-white); padding: 2px 4px; color: var(--color-zinc-500); }
 
 /* Thin scrollbars inside app surfaces */
 .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-zinc-300) transparent; }
@@ -244,3 +246,80 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
 @keyframes bar-down { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
 .bar-down { animation: bar-down 180ms ease-in both; }
 .card-in { animation: bar-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+/* ───────── App theme: Lavender (Pop Feed) ─────────
+   The /app workspace: a near-black canvas lit by a faint lavender wash, glass cards, white and one
+   soft accent (lavender). Syne for display, Instrument Sans for text and figures. AppShell sets
+   data-theme="lavender"; every token is remapped, so utilities, charts (var() colours) and badges
+   follow. Screen only: printed reports stay white. The toaster lives in the root layout, so it opts
+   in through :has(). */
+@media screen {
+  [data-theme="lavender"],
+  html:has([data-theme="lavender"]) [data-sonner-toaster] {
+    --color-white: #17151e;
+    --color-card: rgb(255 255 255 / 0.04);
+    --color-paper: #110f16;
+    --color-appbg: #0c0b10;
+    --color-zinc-50: #1c1a23;
+    --color-zinc-100: #23202b;
+    --color-zinc-200: #2d2a36;
+    --color-zinc-300: #3e3a48;
+    --color-zinc-400: #847f96;
+    --color-zinc-500: #938ea3;
+    --color-zinc-600: #aca8b9;
+    --color-zinc-700: #c9c5d4;
+    --color-zinc-800: #dedbe7;
+    --color-zinc-900: #edecf2;
+    --color-zinc-950: #f6f5fa;
+    --color-black: #ffffff;
+    --color-ink: #f6f5fa;
+    --color-lens-50: #1f1b31;
+    --color-lens-100: #2a2444;
+    --color-lens-200: #3d3466;
+    --color-lens-300: #8d7ee6;
+    --color-lens-400: #c6baff;
+    --color-lens-500: #b9aaff;
+    --color-lens-600: #c9beff;
+    --color-lens-700: #d9d1ff;
+    --color-accent: #b9aaff;
+    /* Three colours only: "good" reads as lavender, "heads-up" as plain light; red stays for real errors. */
+    --color-green-50: #1f1b31;
+    --color-green-200: #3d3466;
+    --color-green-700: #c9beff;
+    --color-amber-50: #23202b;
+    --color-amber-200: #3e3a48;
+    --color-amber-800: #edecf2;
+    --color-success: #b9aaff;
+    --color-warning: #dedbe7;
+    --color-red-50: #2a1015;
+    --color-red-200: #5c1f2a;
+    --color-red-700: #fb8a9b;
+    --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+    --radius-control: 12px;
+    --radius-card: 22px;
+    --radius-hero: 28px;
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -12px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+    font-family: var(--font-sans);
+  }
+  [data-theme="lavender"] {
+    color: var(--color-zinc-950);
+    background:
+      radial-gradient(1100px 700px at -5% -12%, rgb(185 170 255 / 0.13), transparent 62%),
+      radial-gradient(900px 640px at 105% -5%, rgb(255 255 255 / 0.035), transparent 60%),
+      #0c0b10;
+    background-attachment: fixed;
+  }
+  /* Figures read as data: tabular digits wherever the old mono face was used. */
+  [data-theme="lavender"] .font-mono, [data-theme="lavender"] .label-mono { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  [data-theme="lavender"] .label-mono { font-size: 0.75rem; }
+  [data-theme="lavender"] .font-display { letter-spacing: -0.02em; font-weight: 700; line-height: 1.02; }
+  /* Glass: cards pick up the wash behind them. */
+  [data-theme="lavender"] .glass { background: rgb(255 255 255 / 0.04); border-color: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); backdrop-filter: blur(24px); }
+  [data-theme="lavender"] ::selection { background: #b9aaff; color: #0c0b10; }
+  html:has([data-theme="lavender"]), html:has([data-theme="lavender"]) body { background: #0c0b10; }
+  html:has([data-theme="lavender"]) dialog::backdrop { background: rgb(6 5 10 / 0.72); backdrop-filter: blur(6px); }
+}

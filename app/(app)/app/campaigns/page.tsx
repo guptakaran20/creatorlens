@@ -33,7 +33,7 @@ async function Ledger() {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-card border border-zinc-200 bg-white">
+      <div className="overflow-hidden rounded-card border border-zinc-200 bg-card">
         <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.4fr)_minmax(0,1.2fr)] gap-6 border-b border-zinc-200 bg-zinc-50/60 px-5 py-2.5 text-xs text-zinc-500 md:grid">
           <span>Campaign</span><span>Pipeline</span><span>Committed / budget</span><span>Dates</span>
         </div>
@@ -50,7 +50,7 @@ async function Ledger() {
                 <Link href={`/app/campaigns/${c.id}`} className="group grid gap-x-6 gap-y-3 px-5 py-4 transition-colors hover:bg-zinc-50 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.4fr)_minmax(0,1.2fr)] md:items-center">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-semibold text-zinc-900 transition-colors group-hover:text-lens-600">{c.name}</h2>
+                      <h2 className="truncate font-display text-base font-bold text-zinc-900 transition-colors group-hover:text-lens-600">{c.name}</h2>
                       <StatusBadge status={c.status} />
                     </div>
                     <p className="mt-0.5 truncate text-[13px] text-zinc-500">
@@ -82,7 +82,7 @@ async function Ledger() {
 
 function LedgerSkeleton() {
   return (
-    <div className="space-y-px overflow-hidden rounded-card border border-zinc-200 bg-white" aria-busy="true" aria-label="Loading campaigns">
+    <div className="space-y-px overflow-hidden rounded-card border border-zinc-200 bg-card" aria-busy="true" aria-label="Loading campaigns">
       {Array.from({ length: 4 }, (_, i) => <div key={i} className="px-5 py-4"><Skeleton className="h-4 w-48" /><Skeleton className="mt-2 h-3 w-72 max-w-full" /></div>)}
     </div>
   );

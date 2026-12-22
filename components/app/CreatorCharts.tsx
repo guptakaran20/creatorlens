@@ -4,17 +4,17 @@ import { fmtCompact } from "@/lib/format";
 import { Grow } from "@/components/motion/grow";
 
 // ink, orange, grey, blue (4th series only), light grey, dark grey
-export const CHART = ["#0a0a0a", "#ff4d00", "#a3a3a3", "#2563eb", "#d2d2d2", "#525252"];
+export const CHART = ["var(--color-zinc-950)", "var(--color-lens-500)", "var(--color-zinc-400)", "var(--color-lens-300)", "var(--color-zinc-300)", "var(--color-zinc-600)"];
 const INK = CHART[0];
 const ORANGE = CHART[1];
 const GREY = CHART[2];
-const GRID = "#e7e7e7";
-const mono = "var(--font-geist-mono), ui-monospace, monospace";
-const axis = { fontSize: 11, fill: "#737373", fontFamily: mono };
+const GRID = "var(--color-zinc-200)";
+const mono = "var(--font-mono), ui-monospace, monospace";
+const axis = { fontSize: 11, fill: "var(--color-zinc-500)", fontFamily: mono };
 const tip = {
   cursor: { stroke: GREY, strokeWidth: 1, fill: "rgba(10,10,10,0.04)" },
-  contentStyle: { borderRadius: 6, border: "1px solid #e7e7e7", boxShadow: "none", fontSize: 12, padding: "6px 10px", background: "#fff" },
-  labelStyle: { color: "#525252", marginBottom: 2 },
+  contentStyle: { borderRadius: 12, border: "1px solid var(--color-zinc-200)", boxShadow: "none", fontSize: 12, padding: "6px 10px", background: "var(--color-white)", color: "var(--color-zinc-950)" },
+  labelStyle: { color: "var(--color-zinc-600)", marginBottom: 2 },
   itemStyle: { fontFamily: mono, color: INK, padding: 0 },
 };
 
@@ -32,7 +32,7 @@ export function GrowthChart({ data }: { data: Snap[] }) {
           <XAxis dataKey="date" tickFormatter={month} tick={axis} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={fmtCompact} tick={axis} axisLine={false} tickLine={false} width={52} domain={["auto", "auto"]} />
           <Tooltip {...tip} labelFormatter={monthLong} formatter={(v) => [Number(v).toLocaleString("en-IN"), "Followers"]} />
-          <Area isAnimationActive animationDuration={700} animationEasing="ease-out" type="monotone" dataKey="followers" stroke={INK} strokeWidth={1.75} fill="url(#gfill)" dot={false} activeDot={{ r: 3, fill: INK, stroke: "#fff" }} />
+          <Area isAnimationActive animationDuration={700} animationEasing="ease-out" type="monotone" dataKey="followers" stroke={INK} strokeWidth={1.75} fill="url(#gfill)" dot={false} activeDot={{ r: 3, fill: INK, stroke: "var(--color-white)" }} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -48,8 +48,8 @@ export function EngagementBars({ data }: { data: Snap[] }) {
           <XAxis dataKey="date" tickFormatter={month} tick={axis} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={(v) => `${v}%`} tick={axis} axisLine={false} tickLine={false} width={40} />
           <Tooltip {...tip} labelFormatter={monthLong} formatter={(v) => [`${Number(v).toFixed(2)}%`, "Engagement"]} />
-          <Bar isAnimationActive animationDuration={600} animationEasing="ease-out" dataKey="engagementRate" fill="#d2d2d2" radius={[2, 2, 0, 0]} maxBarSize={22}>
-            {data.map((d, i) => <Cell key={d.date} fill={i === data.length - 1 ? ORANGE : "#d2d2d2"} />)}
+          <Bar isAnimationActive animationDuration={600} animationEasing="ease-out" dataKey="engagementRate" fill="var(--color-zinc-300)" radius={[2, 2, 0, 0]} maxBarSize={22}>
+            {data.map((d, i) => <Cell key={d.date} fill={i === data.length - 1 ? ORANGE : "var(--color-zinc-300)"} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -130,7 +130,7 @@ export function CompareGrowthChart({ series }: { series: CompareSeries[] }) {
           <XAxis dataKey="date" tickFormatter={month} tick={axis} axisLine={false} tickLine={false} />
           <YAxis tick={axis} axisLine={false} tickLine={false} width={40} domain={["auto", "auto"]} />
           <Tooltip {...tip} labelFormatter={monthLong} />
-          <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: "#525252" }} />
+          <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: "var(--color-zinc-600)" }} />
           {series.map((x, i) => <Line isAnimationActive={false} key={x.id} name={x.name} dataKey={x.id} stroke={CHART[i % 4]} strokeWidth={1.5} dot={false} activeDot={{ r: 3 }} />)}
         </LineChart>
       </ResponsiveContainer>

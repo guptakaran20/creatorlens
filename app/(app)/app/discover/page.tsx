@@ -1,8 +1,5 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Sparkles } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
-import { PageHeader } from "@/components/app/CreatorCards";
 import { DiscoverView } from "@/components/app/DiscoverView";
 import { SORTS, searchCreators, type Sort } from "@/lib/services/creators";
 import { listsForOrg } from "@/lib/services/lists";
@@ -31,11 +28,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     session ? listsForOrg(session.org.id) : Promise.resolve([]),
   ]);
   return (
-    <div className="space-y-5">
-      <PageHeader title="Discover" description="Filter the creator index, shortlist into lists, or compare side by side." actions={<ButtonLink href="/app/ai" variant="secondary" size="sm"><Sparkles className="size-4" />Search in plain English</ButtonLink>} />
-      <Suspense>
-        <DiscoverView items={res.items} total={res.total} page={res.page} pages={res.pages} lists={lists.map((l) => ({ id: l.id, name: l.name }))} />
-      </Suspense>
-    </div>
+    <Suspense>
+      <DiscoverView items={res.items} total={res.total} page={res.page} pages={res.pages} lists={lists.map((l) => ({ id: l.id, name: l.name }))} />
+    </Suspense>
   );
 }

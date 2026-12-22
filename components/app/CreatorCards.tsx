@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Camera, Globe, Music2, Play } from "lucide-react";
-import { Checkbox } from "@/components/ui/form";
-import { Avatar } from "@/components/ui/misc";
+import { ArrowUpRight, Camera, Check, Globe, Music2, Play, Plus } from "lucide-react";
+import { Avatar, avatarTone } from "@/components/ui/misc";
 import { PublicSourceBadge, SyntheticBadge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { fmtCompact, fmtPriceRange, fmtRupees } from "@/lib/format";
@@ -56,29 +55,56 @@ export function CreatorIdentity({ c, href, size = 32 }: { c: CreatorRow; href: s
   );
 }
 
+const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+
+/** Poster card: a big initials cover in the creator's colour, then the numbers that matter. */
 export function CreatorGridCard({ c, selected, onToggle, index = 0 }: { c: CreatorRow; selected: boolean; onToggle: () => void; index?: number }) {
+  const tone = avatarTone(c.name);
   return (
-    <div style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }} className={cn("lift card-in rounded-card border bg-white p-4", selected ? "border-zinc-950 shadow-[0_0_0_1px_#0a0a0a]" : "border-zinc-200 hover:border-zinc-300")}>
-      <div className="flex items-start justify-between gap-2">
-        <CreatorIdentity c={c} href={`/app/creators/${c.id}`} size={36} />
-        <Checkbox checked={selected} onChange={onToggle} aria-label={`Select ${c.name}`} className="mt-1" />
+    <article
+      style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }}
+      className={cn("card-in glass group flex flex-col overflow-hidden rounded-[26px] border transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5", selected ? "border-lens-500 shadow-[0_0_0_1px_var(--color-lens-500)]" : "hover:border-zinc-300")}
+    >
+      <div aria-hidden style={tone.background === "var(--color-zinc-100)" ? { background: "var(--color-zinc-100)", color: "var(--color-lens-500)" } : tone} className="relative flex h-28 items-end overflow-hidden px-4 font-display text-[6.5rem] font-extrabold leading-[0.8] tracking-[-0.04em]">
+        <span className="translate-y-1.5 transition-transform duration-300 group-hover:translate-y-0">{initialsOf(c.name)}</span>
+        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-appbg px-2.5 py-1 font-sans text-xs font-semibold leading-none tracking-normal text-zinc-950">
+          <PlatformTag platform={c.platform} className="text-zinc-950" />{PLATFORM_LABEL[c.platform] ?? c.platform}
+        </span>
       </div>
-      <dl className="mt-4 grid grid-cols-[0.9fr_0.8fr_1.6fr] gap-2 border-t border-zinc-100 pt-3">
-        <div><dt className="label-mono">Followers</dt><dd className="mt-0.5 font-mono text-sm tnum">{fmtCompact(c.followers)}</dd></div>
-        <div><dt className="label-mono">ER</dt><dd className="mt-0.5 font-mono text-sm tnum">{c.engagementRate.toFixed(2)}%</dd></div>
-        <div><dt className="label-mono">Price</dt><dd className="mt-0.5 whitespace-nowrap font-mono text-[13px] tnum">{priceShort(c)}</dd></div>
-      </dl>
-      <div className="mt-3 flex items-center justify-between gap-2 text-xs text-zinc-500">
-        <span className="flex min-w-0 items-center gap-1.5 truncate"><NicheCell niches={c.niches} />{c.city && <><span aria-hidden>·</span><span className="truncate">{c.city}</span></>}</span>
-        <OriginBadge origin={c.dataOrigin} />
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="min-w-0">
+          <Link href={`/app/creators/${c.id}`} className="block truncate font-display text-lg font-bold transition-colors hover:text-lens-500">{c.name}</Link>
+          <p className="truncate text-[13px] text-zinc-500">@{c.handle}{c.city && ` · ${c.city}`}</p>
+        </div>
+        <dl className="grid grid-cols-[0.9fr_0.8fr_1.4fr] gap-2 rounded-2xl bg-appbg/70 px-3 py-2.5">
+          <div><dt className="text-[11px] text-zinc-500">Followers</dt><dd className="text-sm font-semibold tnum">{fmtCompact(c.followers)}</dd></div>
+          <div><dt className="text-[11px] text-zinc-500">ER</dt><dd className={cn("text-sm font-semibold tnum", c.engagementRate >= 4 && "text-lens-500")}>{c.engagementRate.toFixed(1)}%</dd></div>
+          <div className="min-w-0"><dt className="text-[11px] text-zinc-500">Price</dt><dd className="truncate text-sm font-semibold tnum">{priceShort(c)}</dd></div>
+        </dl>
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+          <NicheCell niches={c.niches} />
+          <OriginBadge origin={c.dataOrigin} />
+        </div>
+        <div className="mt-auto flex gap-2">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-pressed={selected}
+            aria-label={`${selected ? "Remove" : "Add"} ${c.name} ${selected ? "from" : "to"} tray`}
+            className={cn("inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-[background-color,transform] active:scale-[0.97]", selected ? "bg-lens-500 text-white" : "bg-zinc-950 text-white hover:bg-zinc-800")}
+          >
+            {selected ? <><Check className="size-4" strokeWidth={2.5} />In tray</> : <><Plus className="size-4" strokeWidth={2.5} />Add to tray</>}
+          </button>
+          <Link href={`/app/creators/${c.id}`} aria-label={`Open ${c.name}`} className="grid size-10 place-items-center rounded-xl border border-zinc-200 text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950"><ArrowUpRight className="size-4" /></Link>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 /** Table chrome shared by my pages: hairline border, scrolls inside itself, optional fixed height for a sticky header. */
 export function TableShell({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("overflow-auto rounded-card border border-zinc-200 bg-white", className)}>{children}</div>;
+  return <div className={cn("overflow-auto rounded-card border border-zinc-200 bg-card", className)}>{children}</div>;
 }
 export const headCls = "sticky top-0 z-10 bg-zinc-50 text-xs font-medium text-zinc-500 shadow-[inset_0_-1px_0_var(--color-zinc-200)]";
 export const thCls = "px-3 py-2.5 font-medium";
@@ -89,7 +115,7 @@ export function PageHeader({ title, description, actions, titleSlot }: { title?:
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-        {titleSlot ?? <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">{title}</h1>}
+        {titleSlot ?? <h1 className="font-display text-[1.75rem] text-zinc-950 sm:text-[2.25rem]">{title}</h1>}
         {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

@@ -73,7 +73,7 @@ export function Sheet({ open, onClose, title, children, side = "right" }: { open
   );
 }
 
-export function DropdownMenu({ trigger, children, align = "right", label = "Menu" }: { trigger: React.ReactNode; children: React.ReactNode; align?: "left" | "right"; label?: string }) {
+export function DropdownMenu({ trigger, children, align = "right", label = "Menu" }: { trigger: React.ReactNode; children: React.ReactNode; align?: "left" | "right" | "up-right"; label?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -106,9 +106,11 @@ export function DropdownMenu({ trigger, children, align = "right", label = "Menu
         data-open={open}
         onClick={close}
         className={cn(
-          "absolute z-50 mt-2 min-w-52 rounded-card border border-zinc-200 bg-white p-1 shadow-pop transition-[opacity,transform,visibility] duration-150 ease-out",
+          "absolute z-50 min-w-52 rounded-card border border-zinc-200 bg-white p-1 shadow-pop transition-[opacity,transform,visibility] duration-150 ease-out",
           "data-[open=false]:invisible data-[open=false]:scale-95 data-[open=false]:opacity-0 data-[open=true]:scale-100 data-[open=true]:opacity-100",
-          align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left",
+          align === "right" && "right-0 mt-2 origin-top-right",
+          align === "left" && "left-0 mt-2 origin-top-left",
+          align === "up-right" && "bottom-0 left-full ml-3 origin-bottom-left",
         )}
       >
         {children}
