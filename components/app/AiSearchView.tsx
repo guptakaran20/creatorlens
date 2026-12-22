@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, X, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Search, X, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
@@ -44,7 +44,7 @@ function Thinking() {
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, STEPS.length - 1)), 700); return () => clearInterval(t); }, []);
   return (
-    <div role="status" aria-live="polite" className="animate-fade-in space-y-4 rounded-card border border-zinc-200 bg-white p-5 shadow-card">
+    <div role="status" aria-live="polite" className="animate-fade-in space-y-4 rounded-card border border-zinc-200 bg-card p-5 shadow-card">
       <div className="flex items-center gap-3">
         <span className="relative grid size-8 place-items-center rounded-full bg-zinc-950 text-white"><Sparkles className="size-4 animate-pulse" /><span className="absolute inset-0 animate-ping rounded-full bg-lens-500/30" /></span>
         <div>
@@ -53,6 +53,71 @@ function Thinking() {
         </div>
       </div>
       <div className="space-y-2.5">{[88, 72, 80, 60].map((w, k) => <Skeleton key={k} className="h-9" style={{ width: `${w}%` }} />)}</div>
+    </div>
+  );
+}
+
+const RECENT_KEY = "cl:ai-recent";
+function loadRecent(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 6) : []; } catch { return []; }
+}
+
+/** Shown before the first search: how the query becomes filters, with a worked example. */
+function Intro({ onPick, recent, onClearRecent }: { onPick: (q: string) => void; recent: string[]; onClearRecent: () => void }) {
+  const steps = [
+    { n: "01", t: "Describe the brief", b: "Niche, city, size, engagement and budget, in your own words." },
+    { n: "02", t: "Check the filters", b: "Every condition we extract becomes a chip. Remove any that are wrong." },
+    { n: "03", t: "Score against a campaign", b: "Rank the top matches 0–100 for fit, with reasons and risks." },
+  ];
+  const demo = ["fitness", "Mumbai", "Followers ≤ 50K", "ER ≥ 4%"];
+  return (
+    <div className="animate-fade-in space-y-5">
+      {recent.length > 0 && (
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="label-mono">Recent</h2>
+            <button type="button" onClick={onClearRecent} className="text-xs text-zinc-500 hover:text-zinc-900">Clear</button>
+          </div>
+          <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200 bg-card">
+            {recent.map((q) => (
+              <li key={q}>
+                <button type="button" onClick={() => onPick(q)} className="group flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950">
+                  <Clock className="size-3.5 shrink-0 text-zinc-400" /><span className="min-w-0 flex-1 truncate">{q}</span>
+                  <ArrowRight className="size-3.5 shrink-0 -translate-x-1 text-zinc-400 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="grid overflow-hidden rounded-card border border-zinc-200 bg-card shadow-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <ol className="divide-y divide-zinc-200 border-b border-zinc-200 lg:border-b-0 lg:border-r">
+          {steps.map((x) => (
+            <li key={x.n} className="flex gap-4 px-5 py-4">
+              <span className="font-mono text-xs text-lens-600 tnum">{x.n}</span>
+              <div><p className="text-sm font-medium text-zinc-950">{x.t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-zinc-500">{x.b}</p></div>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-col justify-center gap-4 bg-lens-500 px-5 py-6 text-white">
+          <p className="label-mono !text-current opacity-70">Example</p>
+          <p className="font-display text-lg font-bold leading-snug">“fitness creators in Mumbai under 50k followers with 4%+ engagement”</p>
+          <div className="flex flex-wrap gap-1.5">
+            {demo.map((d, i) => (
+              <span key={d} className="chip-in rounded-full border border-current/25 px-2.5 py-1 font-mono text-[11px] font-semibold" style={{ animationDelay: `${300 + i * 90}ms` }}>{d}</span>
+            ))}
+          </div>
+          <button type="button" onClick={() => onPick(EXAMPLES[0])} className="group inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold underline-offset-2 hover:underline">
+            Run this example<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </div>
+      </section>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="label-mono">Try</span>
+        {EXAMPLES.slice(1).map((x) => (
+          <button key={x} type="button" onClick={() => onPick(x)} className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-left text-xs text-zinc-600 shadow-[0_1px_1px_rgb(0_0_0/0.03)] transition-[border-color,color,transform] hover:-translate-y-px hover:border-zinc-400 hover:text-zinc-900 active:translate-y-0">{x}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -67,6 +132,14 @@ export function AiSearchView({ initialQuery }: { initialQuery: string }) {
   const [fits, setFits] = useState<Record<string, Fit | null>>({});
   const [scoring, setScoring] = useState(false);
   const ran = useRef(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setRecent(loadRecent()), []);
+  function remember(q: string) {
+    const next = [q, ...loadRecent().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
+    setRecent(next);
+  }
 
   async function post(body: object) {
     setBusy(true); setError(""); setFits({});
@@ -75,6 +148,7 @@ export function AiSearchView({ initialQuery }: { initialQuery: string }) {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Search failed");
       setRes(j);
+      if ("query" in body && typeof body.query === "string" && body.query.trim()) remember(body.query.trim());
     } catch (e) { setError(e instanceof Error ? e.message : "Search failed"); }
     setBusy(false);
   }
@@ -113,12 +187,11 @@ export function AiSearchView({ initialQuery }: { initialQuery: string }) {
         <Button type="submit" size="lg" loading={busy} disabled={busy || !query.trim()}>{!busy && <Sparkles className="size-4" />}{busy ? "Searching" : "Search"}</Button>
       </form>
       {!res && !busy && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="label-mono">Try</span>
-          {EXAMPLES.map((x) => (
-            <button key={x} type="button" onClick={() => { setQuery(x); post({ query: x }); }} className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-left text-xs text-zinc-600 shadow-[0_1px_1px_rgb(0_0_0/0.03)] transition-[border-color,color,transform] hover:-translate-y-px hover:border-zinc-400 hover:text-zinc-900 active:translate-y-0">{x}</button>
-          ))}
-        </div>
+        <Intro
+          recent={recent}
+          onPick={(x) => { setQuery(x); post({ query: x }); }}
+          onClearRecent={() => { try { localStorage.removeItem(RECENT_KEY); } catch {} setRecent([]); }}
+        />
       )}
       {busy && <Thinking />}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}

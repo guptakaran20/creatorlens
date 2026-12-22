@@ -18,9 +18,9 @@ export function ReachForecast({ creators, className }: { creators: CcDTO[]; clas
       return { platform: c.creator.platform, followers: c.creator.followers, avgViews, fee: c.fee };
     }),
   );
-  const range = (r: { low: number; high: number }) => <><Count value={r.low} kind="calcCompact" /> to <Count value={r.high} kind="calcCompact" /></>;
+  const range = (r: { low: number; high: number }) => <><Count value={r.low} kind="calcCompact" /><span className="text-zinc-400">–</span><Count value={r.high} kind="calcCompact" /></>;
   return (
-    <section aria-label="Projected reach" className={`rounded-card border border-zinc-200 bg-white shadow-card ${className ?? ""}`}>
+    <section aria-label="Projected reach" className={`rounded-card border border-zinc-200 bg-card shadow-card ${className ?? ""}`}>
       <div className="flex items-baseline justify-between gap-3 border-b border-zinc-200 px-5 py-3.5">
         <h3 className="text-sm font-semibold text-zinc-900">Projected reach</h3>
         <span className="label-mono">{f.creators} creator{f.creators === 1 ? "" : "s"}, one post each</span>
@@ -29,9 +29,9 @@ export function ReachForecast({ creators, className }: { creators: CcDTO[]; clas
         <p className="px-5 py-6 text-sm text-zinc-500">Add creators to see a forecast.</p>
       ) : (
         <div className="grid gap-px bg-zinc-200 sm:grid-cols-3">
-          <div className="bg-white p-5"><p className="label-mono">Unique reach</p><p className="mt-2 font-mono text-xl font-medium tnum text-lens-600">{range(f.reach)}</p></div>
-          <div className="bg-white p-5"><p className="label-mono">Impressions</p><p className="mt-2 font-mono text-xl font-medium tnum text-zinc-900">{range(f.impressions)}</p></div>
-          <div className="bg-white p-5"><p className="label-mono">Blended CPM</p><p className="mt-2 font-mono text-xl font-medium tnum text-zinc-900">{f.cpm ? <><Count value={f.cpm.low} kind="calcInr" /> to <Count value={f.cpm.high} kind="calcInr" /></> : "Add fees"}</p></div>
+          <div className="bg-white p-5"><p className="label-mono">Unique reach</p><p className="mt-2 whitespace-nowrap font-mono text-lg font-medium tracking-tight tnum xl:text-xl text-lens-600">{range(f.reach)}</p></div>
+          <div className="bg-white p-5"><p className="label-mono">Impressions</p><p className="mt-2 whitespace-nowrap font-mono text-lg font-medium tracking-tight tnum xl:text-xl text-zinc-900">{range(f.impressions)}</p></div>
+          <div className="bg-white p-5"><p className="label-mono">Blended CPM</p><p className="mt-2 whitespace-nowrap font-mono text-lg font-medium tracking-tight tnum xl:text-xl text-zinc-900">{f.cpm ? <><Count value={f.cpm.low} kind="calcInr" /><span className="text-zinc-400">–</span><Count value={f.cpm.high} kind="calcInr" /></> : "Add fees"}</p></div>
         </div>
       )}
       <p className="border-t border-zinc-200 px-5 py-3 text-xs text-zinc-500">Planning estimate from tier benchmarks{f.fee > 0 ? `, on ${formatINR(f.fee)} in fees` : ""}. Not platform data.</p>

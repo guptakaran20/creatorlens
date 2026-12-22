@@ -51,10 +51,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 items-start gap-4">
-          <Avatar name={c.name} src={c.avatarUrl} size={88} className="shadow-[0_0_0_4px_#fff,0_0_0_5px_#e7e7e7]" />
+          <Avatar name={c.name} src={c.avatarUrl} size={88} className="shadow-[0_0_0_4px_var(--color-white),0_0_0_5px_var(--color-zinc-200)]" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-2xl font-semibold sm:text-3xl">{c.name}</h1><OriginBadge origin={c.dataOrigin} />
+              <h1 className="font-display text-[2rem] font-extrabold sm:text-[2.6rem]">{c.name}</h1><OriginBadge origin={c.dataOrigin} />
             </div>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-500">
               <span className="inline-flex items-center gap-1.5 text-zinc-700"><PlatformTag platform={c.platform} label />@{c.handle}</span>
@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-zinc-200 bg-white shadow-card sm:grid-cols-3 lg:grid-cols-5 [&>div]:border-b [&>div]:border-zinc-200 lg:[&>div]:border-b-0 lg:[&>div+div]:border-l">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-zinc-200 bg-card shadow-card sm:grid-cols-3 lg:grid-cols-5 [&>div]:border-b [&>div]:border-zinc-200 lg:[&>div]:border-b-0 lg:[&>div+div]:border-l">
         {stats.map((x) => (
           <div key={x.label} className="min-w-0 px-4 py-3.5">
             <dt className="label-mono">{x.label}</dt>
@@ -115,7 +115,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((s) => (
               <li key={s.id}>
-                <Link href={`/app/creators/${s.id}`} className="lift group flex h-full items-center gap-3 rounded-card border border-zinc-200 bg-white p-3.5">
+                <Link href={`/app/creators/${s.id}`} className="lift group flex h-full items-center gap-3 rounded-card border border-zinc-200 bg-card p-3.5">
                   <Avatar name={s.name} src={s.avatarUrl} size={36} />
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium transition-colors group-hover:text-lens-600">{s.name}</p><p className="truncate text-xs capitalize text-zinc-500">{nicheList(s.niches)[0]}{s.city ? ` · ${s.city}` : ""}</p></div>
                   <div className="text-right font-mono text-xs tnum"><p className="text-sm">{fmtCompact(s.followers)}</p><p className="text-zinc-500">{s.engagementRate.toFixed(1)}% ER</p></div>

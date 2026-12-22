@@ -64,20 +64,32 @@ export async function getCreator(idOrHandle: string, by: "id" | "handle" = "id")
   });
 }
 
+/**
+ * Similar creators, best match first. Tiers relax step by step until the limit is met:
+ * same platform + niche + followers ±50%, then any platform within 0.25×–4×, then the niche at any size.
+ */
 export async function similarCreators(id: string, limit = 6) {
   const c = await db.creator.findUnique({ where: { id } });
   if (!c) return [];
   const niches = c.niches.split(",").filter(Boolean);
-  return db.creator.findMany({
-    where: {
-      id: { not: id },
-      platform: c.platform,
-      followers: { gte: Math.round(c.followers * 0.5), lte: Math.round(c.followers * 1.5) },
-      ...(niches.length && { OR: niches.map((n) => ({ niches: { contains: n, mode: "insensitive" } })) }),
-    },
-    orderBy: { engagementRate: "desc" },
-    take: limit,
-  });
+  const niche: Prisma.CreatorWhereInput = niches.length ? { OR: niches.map((n) => ({ niches: { contains: n, mode: "insensitive" } })) } : {};
+  const band = (lo: number, hi: number): Prisma.CreatorWhereInput => ({ followers: { gte: Math.round(c.followers * lo), lte: Math.round(c.followers * hi) } });
+  const tiers: Prisma.CreatorWhereInput[] = [
+    { platform: c.platform, ...band(0.5, 1.5), ...niche },
+    { ...band(0.25, 4), ...niche },
+    niche,
+  ];
+  const out: Awaited<ReturnType<typeof db.creator.findMany>> = [];
+  for (const where of tiers) {
+    if (out.length >= limit) break;
+    const more = await db.creator.findMany({
+      where: { AND: [where, { id: { notIn: [id, ...out.map((x) => x.id)] } }] },
+      orderBy: { engagementRate: "desc" },
+      take: limit - out.length,
+    });
+    out.push(...more);
+  }
+  return out;
 }
 
 export async function getSnapshots(id: string) {
