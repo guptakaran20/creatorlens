@@ -248,7 +248,7 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
 .card-in { animation: bar-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
 /* ───────── App theme: Lavender (Pop Feed) ─────────
-   The /app workspace: a near-black canvas lit by a faint lavender wash, glass cards, white and one
+   The /app workspace: a flat near-black canvas, glass cards, white and one
    soft accent (lavender). Syne for display, Instrument Sans for text and figures. AppShell sets
    data-theme="lavender"; every token is remapped, so utilities, charts (var() colours) and badges
    follow. Screen only: printed reports stay white. The toaster lives in the root layout, so it opts
@@ -259,7 +259,7 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
     --color-white: #17151e;
     --color-card: rgb(255 255 255 / 0.04);
     --color-paper: #110f16;
-    --color-appbg: #0c0b10;
+    --color-appbg: #09080c;
     --color-zinc-50: #1c1a23;
     --color-zinc-100: #23202b;
     --color-zinc-200: #2d2a36;
@@ -307,11 +307,7 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
   }
   [data-theme="lavender"] {
     color: var(--color-zinc-950);
-    background:
-      radial-gradient(1100px 700px at -5% -12%, rgb(185 170 255 / 0.13), transparent 62%),
-      radial-gradient(900px 640px at 105% -5%, rgb(255 255 255 / 0.035), transparent 60%),
-      #0c0b10;
-    background-attachment: fixed;
+    background: #09080c; /* flat: no glow or fade */
   }
   /* Figures read as data: tabular digits wherever the old mono face was used. */
   [data-theme="lavender"] .font-mono, [data-theme="lavender"] .label-mono { font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -320,6 +316,6 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
   /* Glass: cards pick up the wash behind them. */
   [data-theme="lavender"] .glass { background: rgb(255 255 255 / 0.04); border-color: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); backdrop-filter: blur(24px); }
   [data-theme="lavender"] ::selection { background: #b9aaff; color: #0c0b10; }
-  html:has([data-theme="lavender"]), html:has([data-theme="lavender"]) body { background: #0c0b10; }
+  html:has([data-theme="lavender"]), html:has([data-theme="lavender"]) body { background: #09080c; }
   html:has([data-theme="lavender"]) dialog::backdrop { background: rgb(6 5 10 / 0.72); backdrop-filter: blur(6px); }
 }
