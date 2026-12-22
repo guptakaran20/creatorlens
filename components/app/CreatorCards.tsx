@@ -91,7 +91,7 @@ export function CreatorGridCard({ c, selected, onToggle, index = 0 }: { c: Creat
             onClick={onToggle}
             aria-pressed={selected}
             aria-label={`${selected ? "Remove" : "Add"} ${c.name} ${selected ? "from" : "to"} tray`}
-            className={cn("inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-[background-color,transform] active:scale-[0.97]", selected ? "bg-lens-500 text-white" : "bg-zinc-950 text-white hover:bg-zinc-800")}
+            className={cn("inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-[background-color,transform] active:scale-[0.97]", selected ? "bg-lens-500 text-white" : "border border-zinc-200 bg-zinc-100 text-zinc-950 hover:bg-zinc-200")}
           >
             {selected ? <><Check className="size-4" strokeWidth={2.5} />In tray</> : <><Plus className="size-4" strokeWidth={2.5} />Add to tray</>}
           </button>

@@ -176,7 +176,7 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
           <label htmlFor="discover-q" className="sr-only">Search by name or handle</label>
           <input id="discover-q" name="q" key={sp.get("q") ?? ""} defaultValue={sp.get("q") ?? ""} placeholder="Search by name or @handle" className="h-full min-w-0 flex-1 bg-transparent text-base placeholder:text-zinc-500 focus:outline-none" />
           <Link href="/app/ai" className="hidden items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:text-zinc-950 sm:inline-flex"><Sparkles className="size-3.5 text-lens-500" />Ask in plain English</Link>
-          <button className="h-12 rounded-2xl bg-zinc-950 px-5 text-sm font-semibold text-white transition-transform active:scale-95">Search</button>
+          <button className="h-12 rounded-2xl bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-hover transition-transform active:scale-95">Search</button>
         </form>
 
         <div className={cn("flex flex-wrap items-center gap-2 transition-opacity duration-200", pending && "opacity-60")}>
@@ -206,10 +206,10 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
             </a>
             <div className="min-w-0 flex-1 sm:w-[11rem] sm:flex-none">{sortSelect}</div>
             <div className="relative inline-flex rounded-xl border border-zinc-200 p-1">
-              <span aria-hidden className="absolute left-1 top-1 size-8 rounded-lg bg-zinc-950 transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ transform: view === "table" ? "translateX(32px)" : "none" }} />
+              <span aria-hidden className="absolute left-1 top-1 size-8 rounded-lg bg-lens-100 transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ transform: view === "table" ? "translateX(32px)" : "none" }} />
               {([["grid", LayoutGrid], ["table", Rows3]] as const).map(([v, Icon]) => (
                 <button key={v} aria-label={`${v === "grid" ? "Card" : "Table"} view`} aria-pressed={view === v} onClick={() => update({ view: v === "grid" ? undefined : v })}
-                  className={cn("relative z-10 grid size-8 place-items-center rounded-lg transition-colors", view === v ? "text-white" : "text-zinc-500 hover:text-zinc-900")}><Icon className="size-4" /></button>
+                  className={cn("relative z-10 grid size-8 place-items-center rounded-lg transition-colors", view === v ? "text-lens-700" : "text-zinc-500 hover:text-zinc-900")}><Icon className="size-4" /></button>
               ))}
             </div>
           </div>
@@ -229,14 +229,14 @@ export function DiscoverView({ items, total, page, pages, lists }: { items: Crea
         )}
 
         {barMounted && (
-          <div role="region" aria-label="Selection" className={cn("fixed inset-x-4 bottom-5 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-hero border border-zinc-300 bg-zinc-950 px-3 py-2.5 text-white shadow-pop lg:left-[76px] xl:hidden", sel.length > 0 ? "bar-up" : "bar-down")}>
+          <div role="region" aria-label="Selection" className={cn("fixed inset-x-4 bottom-5 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-hero border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-zinc-950 shadow-pop lg:left-[76px] xl:hidden", sel.length > 0 ? "bar-up" : "bar-down")}>
             <span className="pl-1 text-sm font-semibold"><span className="tnum">{sel.length || lastCount}</span> in tray</span>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <AddToListButton creatorIds={sel} lists={lists} />
               {sel.length >= 2
                 ? <ButtonLink variant="coral" size="sm" href={`/app/compare?ids=${sel.slice(0, 4).join(",")}`}><GitCompare className="size-4" />Compare{sel.length > 4 ? " (first 4)" : ""}</ButtonLink>
                 : <Button variant="coral" size="sm" disabled title="Select at least 2 creators"><GitCompare className="size-4" />Compare</Button>}
-              <Button variant="ghost" size="sm" className="text-white/70 hover:bg-black/10 hover:text-white" onClick={() => setSel([])}><X className="size-4" />Clear</Button>
+              <Button variant="ghost" size="sm" onClick={() => setSel([])}><X className="size-4" />Clear</Button>
             </div>
           </div>
         )}

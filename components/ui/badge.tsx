@@ -8,7 +8,7 @@ const tones: Record<Tone, string> = {
   success: "border-green-200 bg-green-50 text-green-700",
   warning: "border-amber-200 bg-amber-50 text-amber-800",
   danger: "border-red-200 bg-red-50 text-red-700",
-  ai: "border-zinc-800 bg-zinc-900 text-white",
+  ai: "border-lens-200 bg-lens-50 text-lens-700",
   synthetic: "border-dashed border-zinc-300 bg-transparent text-zinc-500",
   public: "border-zinc-300 bg-white text-zinc-700",
 };

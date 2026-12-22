@@ -46,7 +46,7 @@ function Thinking() {
   return (
     <div role="status" aria-live="polite" className="animate-fade-in space-y-4 rounded-card border border-zinc-200 bg-card p-5 shadow-card">
       <div className="flex items-center gap-3">
-        <span className="relative grid size-8 place-items-center rounded-full bg-zinc-950 text-white"><Sparkles className="size-4 animate-pulse" /><span className="absolute inset-0 animate-ping rounded-full bg-lens-500/30" /></span>
+        <span className="relative grid size-8 place-items-center rounded-full bg-lens-500 text-white"><Sparkles className="size-4 animate-pulse" /><span className="absolute inset-0 animate-ping rounded-full bg-lens-500/30" /></span>
         <div>
           <p className="flex items-center gap-2 text-sm font-medium">{STEPS[i]}<span className="flex gap-0.5" aria-hidden>{[0, 1, 2].map((d) => <span key={d} className="think-dot size-1 rounded-full bg-lens-500" style={{ animationDelay: `${d * 140}ms` }} />)}</span></p>
           <p className="label-mono mt-0.5">Step {i + 1} of {STEPS.length}</p>

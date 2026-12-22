@@ -38,6 +38,9 @@
   --color-coral-600: #d63f00;
 
   --color-ink: #0a0a0a;
+  --color-primary: #0a0a0a; /* Primary fill: ink by default, lavender in the app theme */
+  --color-primary-hover: #262626;
+  --color-on-primary: #ffffff;
   --color-card: #ffffff; /* Card surfaces; translucent glass in the app theme */
   --color-paper: #ffffff;
   --color-appbg: #fafafa;
@@ -282,6 +285,7 @@ html.js [data-shown] .pop-in { opacity: 1; transform: none; }
     --color-lens-600: #c9beff;
     --color-lens-700: #d9d1ff;
     --color-accent: #b9aaff;
+    --color-primary: #b9aaff; --color-primary-hover: #c6baff; --color-on-primary: #0c0b10;
     /* Three colours only: "good" reads as lavender, "heads-up" as plain light; red stays for real errors. */
     --color-green-50: #1f1b31;
     --color-green-200: #3d3466;

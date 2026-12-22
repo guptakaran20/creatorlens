@@ -12,7 +12,7 @@ export function Toaster() {
           toast: "!rounded-card !border !border-zinc-200 !bg-white !font-sans !text-[13px] !text-zinc-900 !shadow-pop",
           title: "!font-medium",
           description: "!text-zinc-500",
-          actionButton: "!rounded-control !bg-zinc-950 !text-white",
+          actionButton: "!rounded-control !bg-primary !text-on-primary",
           cancelButton: "!rounded-control !bg-zinc-100 !text-zinc-700",
           success: "[&_[data-icon]]:!text-success",
           error: "[&_[data-icon]]:!text-danger",

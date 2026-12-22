@@ -6,9 +6,9 @@ import { Camera, Music2, Play, Globe, Database, Info } from "lucide-react";
 /** Initials fill: accent, light or glass, picked from the name so a person keeps their colour everywhere. */
 const AVATAR_TONES = [
   { background: "var(--color-lens-500)", color: "var(--color-white)" },
-  { background: "var(--color-zinc-950)", color: "var(--color-white)" },
+  { background: "var(--color-lens-100)", color: "var(--color-lens-700)" },
   { background: "var(--color-zinc-100)", color: "var(--color-zinc-800)" },
-  { background: "var(--color-zinc-100)", color: "var(--color-zinc-800)" },
+  { background: "var(--color-zinc-200)", color: "var(--color-zinc-900)" },
 ];
 export const avatarTone = (name: string) => AVATAR_TONES[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % AVATAR_TONES.length];
 

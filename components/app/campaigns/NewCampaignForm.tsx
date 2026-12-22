@@ -14,7 +14,7 @@ function Chips({ options, value, onChange, label }: { options: string[]; value: 
         const on = value.includes(o);
         return (
           <button key={o} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
-            className={cn("rounded-control border px-2.5 py-1 text-xs font-medium capitalize transition-colors", on ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400")}>
+            className={cn("rounded-control border px-2.5 py-1 text-xs font-medium capitalize transition-colors", on ? "border-primary bg-primary text-on-primary" : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400")}>
             {o}
           </button>
         );

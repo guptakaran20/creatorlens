@@ -22,7 +22,7 @@ const DAY = 86_400_000;
 // Poster covers: accent, light, glass.
 const POSTER_TONES = [
   { background: "var(--color-lens-500)", color: "var(--color-white)" },
-  { background: "var(--color-zinc-950)", color: "var(--color-white)" },
+  { background: "var(--color-lens-100)", color: "var(--color-lens-700)" },
   { background: "var(--color-zinc-100)", color: "var(--color-lens-500)" },
 ];
 
@@ -144,7 +144,7 @@ export default async function Page() {
             <Sparkles className="size-[18px] shrink-0 text-lens-500" aria-hidden />
             <label htmlFor="home-ask" className="sr-only">Describe the creators you need</label>
             <input id="home-ask" name="q" placeholder="Find me Pune food creators…" className="h-full min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-zinc-500 focus:outline-none" />
-            <button className="h-10 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition-transform active:scale-95">Ask</button>
+            <button className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover transition-transform active:scale-95">Ask</button>
           </form>
         </header>
 

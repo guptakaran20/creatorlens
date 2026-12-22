@@ -50,7 +50,7 @@ function Rail({ onSearch }: { onSearch: () => void }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative grid size-11 place-items-center rounded-2xl transition-[background-color,color,transform] duration-200 active:scale-95",
-                active ? "bg-zinc-950 text-white" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950",
+                active ? "bg-lens-100 text-lens-700" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950",
               )}
             >
               {active && <span aria-hidden className="absolute -left-4 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-lens-500" />}
@@ -76,7 +76,7 @@ function SheetNav({ onNavigate }: { onNavigate: () => void }) {
             href={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={cn("flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[15px] transition-colors", active ? "bg-zinc-950 font-medium text-white" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950")}
+            className={cn("flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[15px] transition-colors", active ? "bg-lens-100 font-medium text-lens-700" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950")}
           >
             <Icon className="size-[18px]" strokeWidth={1.9} />{label}
           </Link>
@@ -127,7 +127,7 @@ export function AppShell({ user, orgName, onLogout, children }: { user: { name: 
     <div data-app-root data-theme="lavender" className="flex min-h-dvh">
       <NavProgress />
       <aside className="sticky top-0 z-40 hidden h-dvh w-[76px] shrink-0 flex-col items-center border-r border-zinc-200/70 py-5 lg:flex">
-        <Link href="/app" aria-label="CreatorLens home" className="mb-5 transition-transform active:scale-95"><LogoMark className="size-10" /></Link>
+        <Link href="/app" aria-label="CreatorLens home" className="mb-5 transition-transform active:scale-95"><LogoMark app className="size-10" /></Link>
         <Rail onSearch={openPalette} />
         <div className="mt-auto">
           <AccountMenu user={user} orgName={orgName} onLogout={onLogout} onHelp={openHelp} align="up-right" />
@@ -145,7 +145,7 @@ export function AppShell({ user, orgName, onLogout, children }: { user: { name: 
           <button className="grid size-10 place-items-center rounded-xl text-zinc-600 transition-colors hover:bg-zinc-100" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
             <Menu className="size-5" />
           </button>
-          <Link href="/app" aria-label="CreatorLens home"><Wordmark /></Link>
+          <Link href="/app" aria-label="CreatorLens home"><Wordmark app /></Link>
           <div className="ml-auto flex items-center gap-2">
             <button type="button" onClick={openPalette} aria-label="Search creators or jump to a page" className="grid size-10 place-items-center rounded-xl border border-zinc-200 text-zinc-600 transition-colors hover:text-zinc-950">
               <Search className="size-[18px]" />
