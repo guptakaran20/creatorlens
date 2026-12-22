@@ -65,16 +65,20 @@ Open `/login` and press **Enter demo workspace** (seeded user `demo@creatorlens.
 ## Features
 
 - Discover: filter by platform, niche, city, followers, engagement, price, data origin, contact availability; table/grid views, sorting, pagination
+- Saved views for Discover filter sets (stored in the browser) and CSV export of the current results (`GET /api/creators/export`, first 1,000 rows, formula-safe cells)
 - Creator profiles: growth and engagement charts, estimated audience, contact card with source URL, similar creators
 - AI search: plain-English queries parsed into filters (LLM or heuristic fallback)
 - Fit scoring and outreach drafting per campaign (LLM or heuristic)
 - Lists, side-by-side compare
 - Campaigns: brief, drag-and-drop pipeline board, outreach, posts, performance report
 - Shareable public reports (`/r/[token]`)
+- Workspace benchmarks on campaign reports: ER, CPE and CPM against the pooled results of your other campaigns (internal only, never on public links)
+- Reports overview with portfolio totals, blended ER/CPE and spend against budget per campaign
+- Lists overview with combined reach, median ER and estimated cost per shortlist
 - CSV/NDJSON import with provenance tracking
 - Free public tools: engagement-rate calculator, influencer **reach calculator** (reach, impressions, engagements, CPM/CPE with every assumption shown) and cost estimator
 - Campaign reach forecast: projected reach range, impressions and blended CPM for the creators on a campaign board
-- ⌘K command palette, animated UI that respects reduced-motion
+- ⌘K command palette, `G`-then-letter navigation, `/` for search and a `?` shortcut sheet; animated UI that respects reduced-motion
 - Public SEO pages: creator directory, features, pricing, blog, stories, comparisons, calculators
 - Real HTTP 404s for unknown creators/reports via `proxy.ts`
 
