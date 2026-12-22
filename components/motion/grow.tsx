@@ -4,7 +4,7 @@ import { useInView } from "./reveal";
 
 /** Bar/segment that scales in from the left when scrolled into view. Visible without JS and under reduced motion. */
 export function Grow({ className, style, delay = 0, children, title }: { className?: string; style?: React.CSSProperties; delay?: number; children?: React.ReactNode; title?: string }) {
-  const { ref, inView } = useInView<HTMLDivElement>("0px");
+  const { ref, inView } = useInView<HTMLDivElement>("0px", true);
   return (
     <div ref={ref} data-grow data-shown={inView || undefined} title={title} className={cn(className)} style={{ ...style, "--grow-delay": `${delay}ms` } as React.CSSProperties}>
       {children}

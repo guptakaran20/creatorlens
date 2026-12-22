@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
-/** Fires once when the element scrolls into view. */
-export function useInView<T extends Element>(rootMargin = "0px 0px -10% 0px") {
+/** Fires once when the element scrolls into view. With observeParent, watches the parent instead: needed for
+ *  elements that start at scale 0, whose zero-size box never intersects inside a scrolling container. */
+export function useInView<T extends Element>(rootMargin = "0px 0px -10% 0px", observeParent = false) {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
@@ -12,9 +13,9 @@ export function useInView<T extends Element>(rootMargin = "0px 0px -10% 0px") {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (typeof IntersectionObserver === "undefined") { setInView(true); return; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { rootMargin });
-    io.observe(el);
+    io.observe((observeParent && el.parentElement) || el);
     return () => io.disconnect();
-  }, [inView, rootMargin]);
+  }, [inView, rootMargin, observeParent]);
   return { ref, inView };
 }
 
